@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SmartTubeMobile" parent="Theme.SmartTubeMobile.Base">
+        <item name="android:windowLightStatusBar">@bool/st_light_system_bars</item>
+    </style>
+</resources>

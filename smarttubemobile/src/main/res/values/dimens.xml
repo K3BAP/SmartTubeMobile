@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="st_screen_padding">12dp</dimen>
+    <dimen name="st_avatar_size">36dp</dimen>
+    <dimen name="st_shelf_card_width">300dp</dimen>
+    <dimen name="st_shorts_card_width">160dp</dimen>
+    <dimen name="st_channel_avatar_size">56dp</dimen>
+    <!-- Max width of a feed card before the grid gets another column (tablets, landscape) -->
+    <dimen name="st_feed_column_width">420dp</dimen>
+    <dimen name="st_shorts_column_width">240dp</dimen>
+</resources>

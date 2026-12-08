@@ -1,0 +1,118 @@
+// SmartTube Mobile: phone UI on top of the shared SmartTube core (:common, MediaServiceCore, SharedModules).
+// All phone-specific code lives in this module so upstream (TV) updates can be merged without conflicts.
+apply from: gradle.ext.sharedModulesConstants
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace 'com.liskovsoft.smartyoutubetv2.mobile'
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    compileSdkVersion project.properties.compileSdkVersion
+    buildToolsVersion project.properties.buildToolsVersion
+
+    defaultConfig {
+        applicationId "app.smarttube.mobile"
+        minSdkVersion 21
+        targetSdkVersion project.properties.compileSdkVersion
+        versionCode 1
+        versionName "0.1.0"
+        multiDexEnabled = true
+        buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
+
+        // :common has the flavors stbeta/ststable/stfdroid. 'stfdroid' carries no update urls,
+        // so the TV app's update checker never offers TV builds to the phone app.
+        missingDimensionStrategy 'default', 'stfdroid'
+
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            output.outputFileName = new File(sprintf("SmartTubeMobile_%s_%s.apk", [variant.versionName, variant.buildType.name]))
+        }
+    }
+
+    lintOptions {
+        abortOnError false
+        disable 'MissingTranslation'
+    }
+}
+
+dependencies {
+    implementation project(':common')
+    implementation project(':sharedutils')
+    implementation project(':mediaserviceinterfaces')
+    implementation project(':youtubeapi')
+    implementation project(':fragment-1.1.0')
+
+    // Same ExoPlayer fork as the TV app (the player engine lives in :common)
+    implementation project(':exoplayer-library-core')
+    implementation project(':exoplayer-library-ui')
+
+    implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
+    implementation 'com.google.android.material:material:' + materialVersion
+    implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:' + kotlinVersion
+
+    implementation 'com.github.bumptech.glide:glide:' + glideVersion
+    implementation 'com.github.zjupure:webpdecoder:' + webpDecoderVersion
+    implementation 'androidx.multidex:multidex:' + multiDexVersion
+    implementation 'androidx.work:work-runtime:' + workVersion
+
+    implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
+    implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
+
+    // ByeByeDPI fix (same as the TV app)
+    implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
+
+    testImplementation 'junit:junit:' + junitVersion
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="RatioFrameLayout">
+        <!-- height = width * ratio -->
+        <attr name="heightRatio" format="float"/>
+    </declare-styleable>
+    <declare-styleable name="MaxHeightLinearLayout">
+        <!-- Fraction of the screen height -->
+        <attr name="maxHeightFraction" format="float"/>
+    </declare-styleable>
+</resources>

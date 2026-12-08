@@ -257,7 +257,7 @@ public class MotherActivity extends FragmentActivity {
         }
     }
 
-    private void initDpi() {
+    protected void initDpi() {
         getResources().getDisplayMetrics().setTo(getDisplayMetrics(this));
     }
 
@@ -293,7 +293,7 @@ public class MotherActivity extends FragmentActivity {
         initDpi();
     }
 
-    private void applyFullscreenModeIfNeeded() {
+    protected void applyFullscreenModeIfNeeded() {
         if (mIsFullscreenModeEnabled) {
             // Most of the fullscreen tweaks could be performed in styles but not all.
             // E.g. Hide bottom navigation bar (couldn't be done in styles).

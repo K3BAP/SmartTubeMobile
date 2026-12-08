@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.SmartTubeMobile.Base" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/st_on_background</item>
+        <item name="colorPrimaryVariant">@color/st_on_background</item>
+        <item name="colorOnPrimary">@color/st_background</item>
+        <item name="colorSecondary">@color/st_red</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorAccent">@color/st_red</item>
+        <item name="android:colorBackground">@color/st_background</item>
+        <item name="colorOnBackground">@color/st_on_background</item>
+        <item name="colorSurface">@color/st_surface</item>
+        <item name="colorOnSurface">@color/st_on_background</item>
+        <item name="android:textColorPrimary">@color/st_on_background</item>
+        <item name="android:textColorSecondary">@color/st_text_secondary</item>
+        <item name="android:windowBackground">@color/st_background</item>
+        <item name="android:statusBarColor">@color/st_background</item>
+        <item name="android:navigationBarColor">@color/st_background</item>
+        <item name="toolbarStyle">@style/Widget.SmartTubeMobile.Toolbar</item>
+        <item name="chipStyle">@style/Widget.SmartTubeMobile.Chip</item>
+    </style>
+
+    <style name="Theme.SmartTubeMobile" parent="Theme.SmartTubeMobile.Base"/>
+
+    <style name="Theme.SmartTubeMobile.Splash">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+
+    <!-- Translucent host for the bottom sheet menus -->
+    <style name="Theme.SmartTubeMobile.Dialog">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Widget.SmartTubeMobile.Toolbar" parent="Widget.MaterialComponents.Toolbar">
+        <item name="android:background">@color/st_background</item>
+        <item name="titleTextColor">@color/st_on_background</item>
+    </style>
+
+    <style name="Widget.SmartTubeMobile.Chip" parent="Widget.MaterialComponents.Chip.Choice">
+        <item name="chipBackgroundColor">@color/st_chip_background_selector</item>
+        <item name="android:textColor">@color/st_chip_text_selector</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">8dp</item>
+        <item name="chipMinHeight">32dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.SmartTubeMobile.Chip</item>
+    </style>
+
+    <style name="TextAppearance.SmartTubeMobile.Chip" parent="TextAppearance.MaterialComponents.Chip">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.SmartTubeMobile.BottomNavigation" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="backgroundTint">@color/st_background</item>
+        <item name="itemIconTint">@color/st_bottom_nav_item</item>
+        <item name="itemTextColor">@color/st_bottom_nav_item</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemRippleColor">@color/st_chip_background</item>
+    </style>
+
+    <style name="TextAppearance.SmartTubeMobile.CardTitle" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/st_on_background</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="TextAppearance.SmartTubeMobile.CardMeta" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/st_text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.SmartTubeMobile.SectionTitle" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/st_on_background</item>
+    </style>
+</resources>

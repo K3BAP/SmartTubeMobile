@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- YouTube-like palette (light). Dark variants in values-night. -->
+    <color name="st_red">#FF0000</color>
+    <color name="st_background">#FFFFFF</color>
+    <color name="st_surface">#FFFFFF</color>
+    <color name="st_surface_elevated">#FFFFFF</color>
+    <color name="st_on_background">#0F0F0F</color>
+    <color name="st_text_secondary">#606060</color>
+    <color name="st_chip_background">#F2F2F2</color>
+    <color name="st_chip_background_checked">#0F0F0F</color>
+    <color name="st_chip_text">#0F0F0F</color>
+    <color name="st_chip_text_checked">#FFFFFF</color>
+    <color name="st_divider">#E5E5E5</color>
+    <color name="st_placeholder">#E5E5E5</color>
+    <color name="st_badge_background">#CC000000</color>
+    <color name="st_scrim">#99000000</color>
+</resources>

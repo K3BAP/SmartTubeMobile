@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phone-only strings. Everything else is shared with the TV app (see :common). -->
+    <string name="mobile_app_name">SmartTube Mobile</string>
+    <string name="tab_you">You</string>
+    <string name="more_options">More options</string>
+    <string name="account">Account</string>
+    <string name="not_available_yet">Coming soon on the phone version</string>
+    <string name="retry">Retry</string>
+    <string name="nothing_here">Nothing here yet</string>
+    <string name="shorts_badge">SHORTS</string>
+    <string name="live_badge">LIVE</string>
+</resources>

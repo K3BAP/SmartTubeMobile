@@ -23,3 +23,6 @@ apply from: new File(gradle.ext.exoplayerRoot, 'core_settings.gradle')
 // apply from: new File(gradle.ext.exoplayerRoot, 'core_settings.gradle')
 
 
+
+// SmartTube Mobile (phone UI). Kept as a single line to simplify upstream merges.
+include ':smarttubemobile'

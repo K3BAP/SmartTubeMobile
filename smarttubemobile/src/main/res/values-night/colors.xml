@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="st_background">#0F0F0F</color>
+    <color name="st_surface">#0F0F0F</color>
+    <color name="st_surface_elevated">#212121</color>
+    <color name="st_on_background">#F1F1F1</color>
+    <color name="st_text_secondary">#AAAAAA</color>
+    <color name="st_chip_background">#272727</color>
+    <color name="st_chip_background_checked">#F1F1F1</color>
+    <color name="st_chip_text">#F1F1F1</color>
+    <color name="st_chip_text_checked">#0F0F0F</color>
+    <color name="st_divider">#303030</color>
+    <color name="st_placeholder">#272727</color>
+</resources>
