@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Watch page: player on top, details and suggestions below (fullscreen player in landscape) -->
+<!--
+    Watch page: player on top, details and suggestions below (fullscreen player in landscape on phones).
+    Tablets in landscape: two columns, player and details on the left, suggestions on the right.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
     android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/main_column"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
     <FrameLayout
         android:id="@+id/player_container"
@@ -56,11 +65,33 @@
             layout="@layout/view_shorts_overlay"/>
     </FrameLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/watch_list"
+        <!-- Video details below the player (two column layout only) -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/details_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp"
+            android:visibility="gone"/>
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/watch_area"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp"/>
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/watch_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp"/>
+
+        <!-- Moved into the player container as overlay in fullscreen -->
+        <include
+            android:id="@+id/chat"
+            layout="@layout/view_live_chat"/>
+    </FrameLayout>
 </LinearLayout>

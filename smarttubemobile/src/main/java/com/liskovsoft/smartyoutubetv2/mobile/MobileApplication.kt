@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile
 
+import android.content.Intent
+import android.os.Bundle
 import androidx.multidex.MultiDexApplication
 import androidx.work.Configuration
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView
@@ -11,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
+import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData
 import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.BrowseActivity
@@ -21,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.signin.SignInActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.dialog.AppDialogActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.playback.PlaybackActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.splash.SplashActivity
+import com.liskovsoft.smartyoutubetv2.mobile.ui.web.WebBrowserActivity
 import org.conscrypt.Conscrypt
 import java.security.Provider
 import java.security.Security
@@ -58,7 +62,28 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
         }
 
         setupViewManager()
+        PhoneDefaults.apply(this)
         ExoMediaSourceFactory.installSabrLiveHead()
+    }
+
+    /**
+     * The shared ViewManager starts all screens through the application context.
+     * The bottom sheet dialog lives in its own task: without this flag the system slides the whole
+     * window (scrim included) in like a new app. The sheet animates itself instead.
+     */
+    override fun startActivity(intent: Intent) {
+        super.startActivity(withoutDialogAnimation(intent))
+    }
+
+    override fun startActivity(intent: Intent, options: Bundle?) {
+        super.startActivity(withoutDialogAnimation(intent), options)
+    }
+
+    private fun withoutDialogAnimation(intent: Intent): Intent {
+        if (intent.component?.className == AppDialogActivity::class.java.name) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        }
+        return intent
     }
 
     /**
@@ -80,7 +105,8 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
         viewManager.register(ChannelView::class.java, ChannelActivity::class.java, BrowseActivity::class.java)
         viewManager.register(ChannelUploadsView::class.java, ChannelUploadsActivity::class.java, BrowseActivity::class.java)
         viewManager.register(SignInView::class.java, SignInActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(WebBrowserView::class.java, WebBrowserActivity::class.java, BrowseActivity::class.java)
 
-        // Not implemented on the phone (TV specific or rarely used): AddDeviceView, WebBrowserView
+        // Not implemented on the phone: AddDeviceView (remote control settings are hidden, see TvOnlySettings)
     }
 }

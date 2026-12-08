@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityChannelBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.dp
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.loadAvatar
+import com.liskovsoft.smartyoutubetv2.mobile.ui.common.limitContentWidth
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.visible
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedCallbacks
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.SectionedFeedAdapter
@@ -57,6 +58,7 @@ class ChannelActivity : MobileActivity(), ChannelView, FeedCallbacks {
         adapter = ChannelAdapter(this)
         binding.list.layoutManager = LinearLayoutManager(this)
         binding.list.adapter = adapter
+        binding.list.limitContentWidth()
         binding.refresh.isEnabled = false
 
         presenter = ChannelPresenter.instance(this)

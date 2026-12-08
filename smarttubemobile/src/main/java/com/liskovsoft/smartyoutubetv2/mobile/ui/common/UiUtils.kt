@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.ImageView
 import android.widget.Toast
+import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
@@ -20,6 +21,27 @@ fun Context.widthDp(): Int = (resources.displayMetrics.widthPixels / resources.d
  */
 fun Context.columnsFor(maxColumnWidthDp: Int, min: Int = 1): Int =
     max(min, (widthDp() + maxColumnWidthDp - 1) / maxColumnWidthDp)
+
+/** Tablets: smallest width of at least 600dp */
+fun Context.isTablet(): Boolean = resources.configuration.smallestScreenWidthDp >= 600
+
+/**
+ * Lists of big cards (search, channel, watch page) would get huge on tablets. The content is centered
+ * and limited to [maxWidthDp] by padding the list.
+ */
+fun RecyclerView.limitContentWidth(maxWidthDp: Int = 720) {
+    val maxWidth = context.dp(maxWidthDp)
+    clipToPadding = false
+    // Follows the width (rotation, two column layout)
+    addOnLayoutChangeListener { view, left, _, right, _, oldLeft, _, oldRight, _ ->
+        if (right - left != oldRight - oldLeft) {
+            val padding = max(0, (right - left - maxWidth) / 2)
+            if (padding != view.paddingLeft) {
+                view.post { view.setPadding(padding, view.paddingTop, padding, view.paddingBottom) }
+            }
+        }
+    }
+}
 
 fun View.visible(show: Boolean) {
     visibility = if (show) View.VISIBLE else View.GONE

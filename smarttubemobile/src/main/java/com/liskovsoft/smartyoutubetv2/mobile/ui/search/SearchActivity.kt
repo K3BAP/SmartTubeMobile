@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivitySearchBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
+import com.liskovsoft.smartyoutubetv2.mobile.ui.common.limitContentWidth
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.visible
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedCallbacks
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.ScrollEndListener
@@ -56,6 +57,8 @@ class SearchActivity : MobileActivity(), SearchView, FeedCallbacks {
         resultsAdapter = SectionedFeedAdapter(this)
         binding.results.layoutManager = LinearLayoutManager(this)
         binding.results.adapter = resultsAdapter
+        binding.results.limitContentWidth()
+        binding.suggestions.limitContentWidth()
         binding.results.addOnScrollListener(ScrollEndListener(threshold = 4) {
             resultsAdapter.lastCardVideo()?.let(presenter::onScrollEnd)
         })

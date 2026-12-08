@@ -15,4 +15,6 @@
     <color name="st_placeholder">#E5E5E5</color>
     <color name="st_badge_background">#CC000000</color>
     <color name="st_scrim">#99000000</color>
+    <color name="st_link">#065FD4</color>
+    <color name="st_chat_overlay">#80000000</color>
 </resources>

@@ -44,9 +44,12 @@ Die Phone-App registriert in `MobileApplication` eigene Activities für dieselbe
 | `ChannelView`   | `ui/channel/ChannelActivity`   | fertig      |
 | `ChannelUploadsView` | `ui/channel/ChannelUploadsActivity` | fertig |
 | `SignInView`    | `ui/signin/SignInActivity`     | fertig      |
-| `AddDeviceView`, `WebBrowserView`, `ChatView`, `CommentsView` | – | offen |
+| `WebBrowserView` | `ui/web/WebBrowserActivity`   | fertig (öffnet Links im Custom Tab) |
+| `AddDeviceView` | –                              | entfällt (Fernbedienungs-Einstellungen sind ausgeblendet) |
 
-Nicht registrierte Views zeigen einen Hinweis „noch nicht verfügbar“, statt abzustürzen.
+Kommentare und Live-Chat haben keine eigenen View-Interfaces: Kommentare kommen als
+`OptionCategory.TYPE_COMMENTS` über den `AppDialogPresenter`, der Chat über
+`PlaybackView.setChatReceiver`. `DetailsView` wird vom Kern nicht mehr gestartet.
 
 Wichtige Klassen:
 
@@ -73,9 +76,43 @@ Wichtige Klassen:
   (Lange drücken entfernt einen Verlaufseintrag), Spracheingabe, Suchfilter über das Menü.
 - `ui/signin/SignInActivity`: Geräte-Code-Anmeldung wie in der TV-App (Link, Code, QR-Code).
   Erreichbar über den Konto-Button (`AccountSettingsPresenter`) oder den Hinweis in leeren Bereichen.
+- `ui/dialog/CommentsAdapter`: Kommentare und Antworten im Bottom-Sheet (Nachladen beim Scrollen,
+  Antippen öffnet Antworten, Herz liked). Unter dem Player im Hochformat füllt das Sheet genau den
+  Bereich unter dem Video, das Video läuft sichtbar weiter.
+- `ui/playback/LiveChatAdapter`: Live-Chat unter dem Player (Hochformat) bzw. als halbtransparente
+  Spalte über dem Video (Vollbild). Ein- und Ausschalten über den Chat-Knopf des Kerns (`ChatController`).
+- `ui/miniplayer/MiniPlayer`, `MiniPlayerView`: Mini-Player über der Bottom-Navigation bzw. am unteren
+  Rand von Suche und Kanalseite (Video, Titel, Pause, Schließen; Antippen öffnet die Watch-Seite).
+- `ui/web/WebBrowserActivity`: unsichtbar, öffnet Links der Einstellungen (SponsorBlock-Status,
+  Quellcode …) im Custom Tab. Die TV-App würde sie als QR-Code zeigen.
+- `TvOnlySettings`: blendet Einstellungen aus, die nur auf dem Fernseher Sinn ergeben (Fernbedienung,
+  Leanback-Layout, Auto-Frame-Rate, TV-Box-Fixes …). Abgleich über den lokalisierten Titel, der
+  Upstream-Code bleibt unverändert; neue Optionen erscheinen automatisch.
+- `PhoneDefaults`: setzt TV-Einstellungen, die auf dem Phone fest sind (Video bei Dialogen nicht
+  verkleinern, keine Update-Prüfung der TV-App).
+- `PhoneAbout`: eigener „Über“-Dialog (Version, Link zum Upstream-Quellcode) statt der
+  TV-Variante mit Update- und Bridge-Installer.
 
-Hintergrundwiedergabe richtet sich nach der Player-Einstellung „Hintergrundmodus“:
-Bild-in-Bild oder nur Ton beim Druck auf Home.
+### Watch-Seite, Mini-Player und Tasks
+
+Alle Activities sind `singleTask`. `PlaybackActivity` liegt in einem eigenen Task
+(`taskAffinity …player`, nicht in „Zuletzt verwendet“), damit sie hinter Browse, Suche und
+Kanalseite weiterleben kann:
+
+- Zurück, Wischen nach unten oder der Pfeil oben links minimieren die Watch-Seite. Die Wiedergabe
+  läuft weiter (derselbe Mechanismus wie die Hintergrundwiedergabe der TV-App, `blockEngine`), die
+  `MiniPlayerView` hängt ihre eigene Surface an den laufenden ExoPlayer.
+- Schließen im Mini-Player beendet die Wiedergabe. Verlässt man die App mit Zurück, endet sie ebenfalls.
+- Home pausiert den Mini-Player (Hintergrundmodus „Standard“). Bild-in-Bild und Nur-Ton gelten wie
+  bisher für die geöffnete Watch-Seite.
+- `AppDialogActivity` ist `singleInstance`, damit Menüs über beiden Tasks erscheinen. Ihr Start ist
+  ohne Fensteranimation (`MobileApplication.startActivity`), das Sheet fährt selbst hoch.
+
+### Tablets
+
+Ab 600 dp kleinster Breite: Listen werden auf 720 dp Breite zentriert, Kanal-Uploads nutzen mehr
+Spalten. Im Querformat zeigt die Watch-Seite Player und Details links, Vorschläge (oder Live-Chat)
+rechts; der Vollbild-Knopf schaltet auf reines Vollbild um.
 
 ## Upstream-Updates übernehmen
 
@@ -119,6 +156,9 @@ Neue Änderungen an Upstream-Dateien bitte hier eintragen und so klein wie mögl
 1. ~~Phase 0: Modul, Application, CI~~
 2. ~~Phase 1: Browse-Ansicht (Tabs, Chips, Feeds, Shorts-Raster, Einstellungen als Bottom-Sheets)~~
 3. ~~Phase 2: Player und Watch-Seite (Querformat-Vollbild, Hochformat mit Details und Empfehlungen)~~
-   Noch offen: Vorschaubilder beim Spulen, Videodrehung/-spiegelung, Debug-Info, Live-Chat
+   Noch offen: Vorschaubilder beim Spulen, Videodrehung/-spiegelung, Debug-Info
 4. ~~Phase 3: Suche, Kanalseite, Anmeldung, Shorts-Pager~~
-5. Phase 4: Mini-Player, Kommentare und Chat, TV-spezifische Einstellungen ausblenden, Tablet-Layouts
+5. ~~Phase 4: Mini-Player, Kommentare und Chat, TV-spezifische Einstellungen ausblenden, Tablet-Layouts~~
+
+Ideen für später: eigener Update-Kanal für die Phone-App, Vorschaubilder beim Spulen,
+Benachrichtigungen für neue Videos.

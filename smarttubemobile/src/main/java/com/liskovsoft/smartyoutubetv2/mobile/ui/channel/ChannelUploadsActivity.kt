@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.channel
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.recyclerview.widget.GridLayoutManager
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
@@ -25,6 +26,7 @@ class ChannelUploadsActivity : MobileActivity(), ChannelUploadsView, FeedCallbac
     private lateinit var adapter: GridFeedAdapter
     private lateinit var layoutManager: GridLayoutManager
     private var isCreated = false
+    private var isShorts = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(null) // the presenter restores the state
@@ -76,15 +78,9 @@ class ChannelUploadsActivity : MobileActivity(), ChannelUploadsView, FeedCallbac
         videoGroup ?: return
 
         if (adapter.videos.isEmpty()) {
-            val shorts = videoGroup.isShorts
-            adapter.configure(shorts = shorts, strip = false)
-            val columns = if (shorts) {
-                columnsFor(resources.getDimensionPixelSize(R.dimen.st_shorts_column_width).toDp(), min = 2)
-            } else {
-                columnsFor(resources.getDimensionPixelSize(R.dimen.st_feed_column_width).toDp())
-            }
-            layoutManager.spanCount = columns
-            adapter.columns = columns
+            isShorts = videoGroup.isShorts
+            adapter.configure(shorts = isShorts, strip = false)
+            applyColumns()
         }
 
         adapter.updateVideos(videoGroup)
@@ -120,6 +116,24 @@ class ChannelUploadsActivity : MobileActivity(), ChannelUploadsView, FeedCallbac
     }
 
     // endregion
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyColumns() // rotation, tablets
+    }
+
+    private fun applyColumns() {
+        val columns = if (isShorts) {
+            columnsFor(resources.getDimensionPixelSize(R.dimen.st_shorts_column_width).toDp(), min = 2)
+        } else {
+            columnsFor(resources.getDimensionPixelSize(R.dimen.st_feed_column_width).toDp())
+        }
+        if (layoutManager.spanCount != columns || adapter.columns != columns) {
+            layoutManager.spanCount = columns
+            adapter.columns = columns
+            adapter.notifyDataSetChanged()
+        }
+    }
 
     private fun Int.toDp(): Int = (this / resources.displayMetrics.density).toInt()
 }

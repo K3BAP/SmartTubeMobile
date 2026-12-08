@@ -100,4 +100,10 @@
             android:layout_height="match_parent"
             android:background="?android:attr/colorBackground"/>
     </FrameLayout>
+
+    <!-- Minimized watch page -->
+    <com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerView
+        android:id="@+id/mini_player"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
 </LinearLayout>

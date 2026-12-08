@@ -36,4 +36,10 @@
             android:clipToPadding="false"
             android:paddingBottom="8dp"/>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <!-- Minimized watch page -->
+    <com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerView
+        android:id="@+id/mini_player"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
 </LinearLayout>

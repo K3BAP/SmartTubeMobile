@@ -32,8 +32,27 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowAnimationStyle">@style/Animation.SmartTubeMobile.Sheet</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <!--
+        No window/task transition for the sheet host (it runs in its own task, so the system would slide the
+        whole window, including the dimmed background, in). The sheet slides and the scrim fades by themselves.
+    -->
+    <style name="Animation.SmartTubeMobile.Sheet" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/st_no_animation</item>
+        <item name="android:activityOpenExitAnimation">@anim/st_no_animation</item>
+        <item name="android:activityCloseEnterAnimation">@anim/st_no_animation</item>
+        <item name="android:activityCloseExitAnimation">@anim/st_no_animation</item>
+        <item name="android:taskOpenEnterAnimation">@anim/st_no_animation</item>
+        <item name="android:taskOpenExitAnimation">@anim/st_no_animation</item>
+        <item name="android:taskCloseEnterAnimation">@anim/st_no_animation</item>
+        <item name="android:taskCloseExitAnimation">@anim/st_no_animation</item>
+        <item name="android:taskToFrontEnterAnimation">@anim/st_no_animation</item>
+        <item name="android:taskToFrontExitAnimation">@anim/st_no_animation</item>
+        <item name="android:taskToBackEnterAnimation">@anim/st_no_animation</item>
+        <item name="android:taskToBackExitAnimation">@anim/st_no_animation</item>
     </style>
 
     <style name="Widget.SmartTubeMobile.Toolbar" parent="Widget.MaterialComponents.Toolbar">

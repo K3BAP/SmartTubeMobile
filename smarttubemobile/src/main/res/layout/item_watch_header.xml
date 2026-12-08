@@ -129,4 +129,34 @@
                 android:drawableStart="@drawable/ic_info" android:text="@string/description"/>
         </LinearLayout>
     </HorizontalScrollView>
+
+    <!-- Comments teaser (live chat for live streams) like the YouTube watch page -->
+    <LinearLayout
+        android:id="@+id/comments_teaser"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/st_screen_padding"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="@dimen/st_screen_padding"
+        android:background="@drawable/bg_comments_teaser"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/comments_teaser_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/comments"
+            android:textColor="@color/st_on_background"
+            android:textSize="14sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/comments_teaser_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/comments_teaser"
+            android:textAppearance="@style/TextAppearance.SmartTubeMobile.CardMeta"/>
+    </LinearLayout>
 </LinearLayout>

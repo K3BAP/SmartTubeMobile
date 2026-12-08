@@ -81,9 +81,16 @@
             android:launchMode="singleTask"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"/>
 
-        <!-- Watch page. Not recreated on rotation, so the player keeps running. -->
+        <!--
+            Watch page. Not recreated on rotation, so the player keeps running.
+            Own task (like the singleInstance player of the TV app): it stays alive behind the other screens
+            while it is minimized into the mini player, and it is the task that moves into picture-in-picture.
+            Hidden in the recents, the app's main task returns to it (see MobileActivity).
+        -->
         <activity
             android:name=".ui.playback.PlaybackActivity"
+            android:taskAffinity="${applicationId}.player"
+            android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|layoutDirection"
             android:supportsPictureInPicture="true"
@@ -111,12 +118,20 @@
             android:launchMode="singleTask"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"/>
 
-        <!-- Menus and settings of the shared core, shown as a bottom sheet -->
+        <!-- Menus and settings of the shared core, shown as a bottom sheet over the main task or the player task -->
         <activity
             android:name=".ui.dialog.AppDialogActivity"
-            android:launchMode="singleTask"
+            android:launchMode="singleInstance"
             android:excludeFromRecents="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
             android:theme="@style/Theme.SmartTubeMobile.Dialog"/>
+
+        <!-- No UI: opens the links of the shared settings in a Custom Tab, in its own task so the settings stay open -->
+        <activity
+            android:name=".ui.web.WebBrowserActivity"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     </application>
 </manifest>

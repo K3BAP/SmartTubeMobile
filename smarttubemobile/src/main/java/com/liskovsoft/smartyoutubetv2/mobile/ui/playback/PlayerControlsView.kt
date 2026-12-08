@@ -45,6 +45,8 @@ class PlayerControlsView @JvmOverloads constructor(
         fun onInteraction()
         /** Shorts mode: vertical swipe, [next] is true for a swipe up */
         fun onSwipe(next: Boolean)
+        /** Regular videos: swipe down on the video (minimize / leave fullscreen) */
+        fun onSwipeDown()
     }
 
     var callbacks: Callbacks? = null
@@ -102,16 +104,22 @@ class PlayerControlsView @JvmOverloads constructor(
         }
 
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
-            if (!shortsMode || e1 == null) {
+            if (e1 == null) {
                 return false
             }
             val dy = e2.y - e1.y
             val dx = e2.x - e1.x
-            if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > height / 8f) {
-                callbacks?.onSwipe(next = dy < 0)
-                return true
+            if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) <= height / 8f) {
+                return false
             }
-            return false
+            if (shortsMode) {
+                callbacks?.onSwipe(next = dy < 0)
+            } else if (dy > 0) {
+                callbacks?.onSwipeDown()
+            } else {
+                return false
+            }
+            return true
         }
 
         override fun onDoubleTap(e: MotionEvent): Boolean {

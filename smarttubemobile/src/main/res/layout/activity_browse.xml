@@ -129,6 +129,12 @@
         </FrameLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
+    <!-- Minimized watch page -->
+    <com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerView
+        android:id="@+id/mini_player"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"

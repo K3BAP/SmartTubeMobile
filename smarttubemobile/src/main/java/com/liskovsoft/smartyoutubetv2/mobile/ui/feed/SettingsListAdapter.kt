@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem
 import com.liskovsoft.smartyoutubetv2.mobile.R
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
 
 /**
  * The TV settings grid as a phone settings list. Each entry opens the shared settings dialog.
@@ -45,12 +46,20 @@ class SettingsListAdapter : RecyclerView.Adapter<SettingsListAdapter.Holder>() {
             item = settingsItem
             title.text = settingsItem.title
             if (settingsItem.imageResId > 0) {
-                icon.setImageResource(settingsItem.imageResId)
+                icon.setImageResource(phoneIcon(settingsItem.imageResId))
                 icon.visibility = View.VISIBLE
             } else {
                 icon.setImageDrawable(null)
                 icon.visibility = View.INVISIBLE
             }
+        }
+    }
+
+    companion object {
+        /** Shared icons that can't be tinted (colored bitmaps) */
+        private fun phoneIcon(resId: Int): Int = when (resId) {
+            CommonR.drawable.settings_dearrow -> R.drawable.ic_settings_dearrow
+            else -> resId
         }
     }
 }

@@ -21,6 +21,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView
 import com.liskovsoft.smartyoutubetv2.mobile.R
+import com.liskovsoft.smartyoutubetv2.mobile.PhoneAbout
+import com.liskovsoft.smartyoutubetv2.mobile.TvOnlySettings
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityBrowseBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.columnsFor
@@ -285,7 +287,7 @@ class BrowseActivity : MobileActivity(), BrowseView {
 
         hideMessage()
         switchMode(Mode.SETTINGS)
-        settingsAdapter.submit(group.items)
+        settingsAdapter.submit(group.items?.let { PhoneAbout.replaceIn(this, TvOnlySettings.filterSections(this, it)) })
     }
 
     override fun clearSection(section: BrowseSection?) {

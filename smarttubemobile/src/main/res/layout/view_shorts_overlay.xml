@@ -77,6 +77,8 @@
             android:drawableTop="@drawable/ic_shorts_like"/>
         <TextView android:id="@+id/shorts_dislike" style="@style/Widget.SmartTubeMobile.ShortsAction"
             android:drawableTop="@drawable/ic_shorts_dislike" android:text="@string/dislike"/>
+        <TextView android:id="@+id/shorts_comments" style="@style/Widget.SmartTubeMobile.ShortsAction"
+            android:drawableTop="@drawable/ic_shorts_comments" android:text="@string/comments"/>
         <TextView android:id="@+id/shorts_share" style="@style/Widget.SmartTubeMobile.ShortsAction"
             android:drawableTop="@drawable/ic_shorts_share" android:text="@string/share"/>
         <TextView android:id="@+id/shorts_more" style="@style/Widget.SmartTubeMobile.ShortsAction"

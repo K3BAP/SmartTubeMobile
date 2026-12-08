@@ -40,7 +40,17 @@ class WatchAdapter(
         private set
     private var channelIconUrl: String? = null
 
-    override val hasHeader: Boolean = true
+    /** The details header (hidden when it's shown in its own column on tablets) */
+    var showHeader: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                rebuild()
+            }
+        }
+
+    override val hasHeader: Boolean
+        get() = showHeader
 
     init {
         rebuild()
@@ -48,15 +58,19 @@ class WatchAdapter(
 
     fun setVideo(video: Video?) {
         this.video = video
-        notifyItemChanged(0)
+        refreshHeader()
     }
 
     fun setChannelIcon(url: String?) {
         channelIconUrl = url
-        notifyItemChanged(0)
+        refreshHeader()
     }
 
-    fun refreshHeader() = notifyItemChanged(0)
+    fun refreshHeader() {
+        if (showHeader) {
+            notifyItemChanged(0)
+        }
+    }
 
     override fun isShelf(group: VideoGroup): Boolean {
         val videos = group.videos.orEmpty()
@@ -80,6 +94,8 @@ class WatchAdapter(
         private val subscribe: TextView = itemView.findViewById(R.id.subscribe)
         private val like: TextView = itemView.findViewById(R.id.action_like)
         private val dislike: TextView = itemView.findViewById(R.id.action_dislike)
+        private val commentsTitle: TextView = itemView.findViewById(R.id.comments_teaser_title)
+        private val commentsText: TextView = itemView.findViewById(R.id.comments_teaser_text)
 
         init {
             itemView.findViewById<View>(R.id.title_block).setOnClickListener { actions.onHeaderButton(CommonR.id.action_info) }
@@ -96,6 +112,8 @@ class WatchAdapter(
             }
             itemView.findViewById<View>(R.id.action_block).setOnClickListener { actions.onHeaderButton(CommonR.id.action_content_block) }
             itemView.findViewById<View>(R.id.action_info).setOnClickListener { actions.onHeaderButton(CommonR.id.action_info) }
+            // Comments, or the live chat of a stream (handled by the shared Comments/ChatController)
+            itemView.findViewById<View>(R.id.comments_teaser).setOnClickListener { actions.onHeaderButton(CommonR.id.action_chat) }
         }
 
         fun bind() {
@@ -123,6 +141,10 @@ class WatchAdapter(
             dislike.isActivated = actions.getButtonState(CommonR.id.action_thumbs_down) == PlayerUI.BUTTON_ON
             setIconFilled(like, like.isActivated)
             setIconFilled(dislike, dislike.isActivated)
+
+            val live = item?.isLive == true
+            commentsTitle.setText(if (live) R.string.live_chat else R.string.comments)
+            commentsText.setText(if (live) R.string.live_chat_teaser else R.string.comments_teaser)
         }
 
         /** Selected like/dislike are shown in the accent color */

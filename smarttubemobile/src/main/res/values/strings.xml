@@ -2,6 +2,8 @@
 <resources>
     <!-- Phone-only strings. Everything else is shared with the TV app (see :common). -->
     <string name="mobile_app_name">SmartTube Mobile</string>
+    <!-- Overrides the name of the shared modules (else the one of :leanbackassistant wins), used in dialogs of :common -->
+    <string name="app_name" translatable="false">SmartTube Mobile</string>
     <string name="tab_you">You</string>
     <string name="more_options">More options</string>
     <string name="account">Account</string>
@@ -48,4 +50,13 @@
     <string name="sign_in_copied">Code copied</string>
     <string name="sign_in_waiting">Waiting for confirmation…</string>
     <string name="sign_in_done">Done</string>
+
+    <!-- Comments and live chat -->
+    <string name="comments">Comments</string>
+    <string name="comment_replies_title">Replies</string>
+    <string name="live_chat">Live chat</string>
+    <string name="comments_teaser">Tap to read the comments</string>
+    <string name="live_chat_teaser">Show the chat of the live stream</string>
+    <string name="close">Close</string>
+    <string name="about_based_on">Based on SmartTube (sources)</string>
 </resources>

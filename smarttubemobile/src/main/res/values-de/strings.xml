@@ -45,4 +45,13 @@
     <string name="sign_in_copied">Code kopiert</string>
     <string name="sign_in_waiting">Warte auf Bestätigung…</string>
     <string name="sign_in_done">Fertig</string>
+
+    <!-- Comments and live chat -->
+    <string name="comments">Kommentare</string>
+    <string name="comment_replies_title">Antworten</string>
+    <string name="live_chat">Livechat</string>
+    <string name="comments_teaser">Tippen, um die Kommentare zu lesen</string>
+    <string name="live_chat_teaser">Chat des Livestreams anzeigen</string>
+    <string name="close">Schließen</string>
+    <string name="about_based_on">Basiert auf SmartTube (Quellcode)</string>
 </resources>

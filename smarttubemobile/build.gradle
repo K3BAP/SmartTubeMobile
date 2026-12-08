@@ -90,6 +90,7 @@ dependencies {
     implementation project(':sharedutils')
     implementation project(':mediaserviceinterfaces')
     implementation project(':youtubeapi')
+    implementation project(':appupdatechecker2') // to switch off the update check of the TV app
     implementation project(':fragment-1.1.0')
 
     // Same ExoPlayer fork as the TV app (the player engine lives in :common)

@@ -12,13 +12,17 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Rational
+import android.view.Gravity
 import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.ControlDispatcher
 import com.google.android.exoplayer2.Player
@@ -26,6 +30,7 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection
 import com.google.android.exoplayer2.video.VideoListener
+import com.liskovsoft.mediaserviceinterfaces.data.ChatItem
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.liskovsoft.sharedutils.helpers.Helpers
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
@@ -49,31 +54,39 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityPlaybackBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
+import com.liskovsoft.smartyoutubetv2.mobile.ui.common.dp
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.hintIfNotAvailable
+import com.liskovsoft.smartyoutubetv2.mobile.ui.common.isTablet
+import com.liskovsoft.smartyoutubetv2.mobile.ui.common.limitContentWidth
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.loadAvatar
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.loadThumbnail
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.visible
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedCallbacks
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.ScrollEndListener
+import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayer
 import java.io.InputStream
 import com.liskovsoft.smartyoutubetv2.common.R as CommonR
 
 /**
  * Watch page of the phone app: player on top, details and suggestions below,
  * fullscreen player in landscape. Shorts play full screen, swiping up/down opens the next/previous short.
+ * Tablets: two columns in landscape (player and details | suggestions), fullscreen only with the button.
+ * Back, the collapse button or a swipe down minimize the watch page into the [MiniPlayer].
  *
  * Implements the shared [PlaybackView]. All playback logic (format selection, suggestions, history,
  * SponsorBlock, playback modes...) lives in the controllers of the shared [PlaybackPresenter],
  * this class mirrors what the TV PlaybackFragment does with a touch UI instead of Leanback.
  */
 class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Callbacks, FeedCallbacks,
-    WatchAdapter.HeaderActions {
+    WatchAdapter.HeaderActions, MiniPlayer.Host {
 
     private lateinit var binding: ActivityPlaybackBinding
     private lateinit var presenter: PlaybackPresenter
     private lateinit var exoController: ExoPlayerController
     private lateinit var initializer: ExoPlayerInitializer
     private lateinit var watchAdapter: WatchAdapter
+    /** Details column of the two column layout (header only, no suggestions) */
+    private lateinit var detailsAdapter: WatchAdapter
     private lateinit var orientationListener: OrientationEventListener
 
     private var player: SimpleExoPlayer? = null
@@ -92,8 +105,19 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     private var defaultSystemUiFlags = 0
     private var channelIconUrl: String? = null
 
+    private val chatAdapter = LiveChatAdapter()
+    private var chatReceiver: ChatReceiver? = null
+    /** The chat follows new messages until the user scrolls up to read older ones */
+    private var isChatFollowing = true
+
+    /** The watch page is minimized, the player keeps running for the mini player of the other screens */
+    private var isMiniMode = false
+
     /** Shorts are shown full screen with a vertical pager (YouTube Shorts style) */
     private var isShortsMode = false
+
+    /** Tablets don't rotate for the fullscreen mode */
+    private var isTabletFullscreen = false
 
     /** Orientation forced by the fullscreen button. Released once the device is turned that way. */
     private var forcedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -143,6 +167,27 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         binding.watchList.addOnScrollListener(ScrollEndListener(threshold = 4) {
             watchAdapter.lastCardVideo()?.let(presenter::onScrollEnd)
         })
+        binding.watchList.limitContentWidth()
+
+        detailsAdapter = WatchAdapter(this, this)
+        binding.detailsList.layoutManager = LinearLayoutManager(this)
+        binding.detailsList.adapter = detailsAdapter
+
+        binding.chat.chatList.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
+        binding.chat.chatList.adapter = chatAdapter
+        binding.chat.chatList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            private var isUserScroll = false
+
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    isUserScroll = true
+                } else if (newState == RecyclerView.SCROLL_STATE_IDLE && isUserScroll) {
+                    isUserScroll = false
+                    isChatFollowing = !recyclerView.canScrollVertically(1)
+                }
+            }
+        })
+        binding.chat.chatClose.setOnClickListener { closeChat() }
 
         orientationListener = object : OrientationEventListener(this) {
             override fun onOrientationChanged(degrees: Int) = releaseForcedOrientationIfNeeded(degrees)
@@ -169,6 +214,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         if (Build.VERSION.SDK_INT > 23) {
             initializePlayer()
         }
+        restoreFromMiniPlayer()
     }
 
     override fun onResume() {
@@ -203,6 +249,9 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     override fun onDestroy() {
         super.onDestroy()
+        if (MiniPlayer.host === this) {
+            MiniPlayer.hide()
+        }
         orientationListener.disable()
         handler.removeCallbacksAndMessages(null)
         releasePlayer()
@@ -255,6 +304,13 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         if (isBackPressed && isFullscreen() && !isInPIPMode) {
             resetBackState()
             setFullscreen(false)
+            return
+        }
+
+        // Back on the watch page: continue in the mini player (YouTube app behaviour)
+        if (isBackPressed && canMinimize()) {
+            resetBackState()
+            minimize()
             return
         }
 
@@ -448,28 +504,46 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     // region Layout: portrait watch page / fullscreen
 
-    private fun isFullscreen(): Boolean =
+    private fun isLandscape(): Boolean =
         resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    private fun isFullscreen(): Boolean = if (isTablet()) isTabletFullscreen else isLandscape()
 
     private fun applyLayout() {
         val pip = isInPIPMode
         val fullscreen = isFullscreen() || pip
         val shorts = isShortsMode && !pip
+        val twoColumns = isTablet() && isLandscape() && !fullscreen && !shorts
+
+        binding.root.orientation = if (twoColumns) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        binding.mainColumn.layoutParams = (binding.mainColumn.layoutParams as LinearLayout.LayoutParams).apply {
+            width = if (twoColumns) 0 else ViewGroup.LayoutParams.MATCH_PARENT
+            height = if (twoColumns || fullscreen || shorts) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+            weight = if (twoColumns) MAIN_COLUMN_WEIGHT else 0f
+        }
+        binding.watchArea.layoutParams = (binding.watchArea.layoutParams as LinearLayout.LayoutParams).apply {
+            width = if (twoColumns) 0 else ViewGroup.LayoutParams.MATCH_PARENT
+            height = if (twoColumns) ViewGroup.LayoutParams.MATCH_PARENT else 0
+            weight = if (twoColumns) 1f - MAIN_COLUMN_WEIGHT else 1f
+        }
 
         val params = binding.playerContainer.layoutParams
         if (fullscreen || shorts) {
             params.height = ViewGroup.LayoutParams.MATCH_PARENT
         } else {
-            val width = resources.displayMetrics.widthPixels
+            val width = resources.displayMetrics.widthPixels * (if (twoColumns) MAIN_COLUMN_WEIGHT else 1f)
             params.height = (width * 9f / 16f).toInt()
         }
         binding.playerContainer.layoutParams = params
 
-        binding.watchList.visible(!fullscreen && !shorts)
+        binding.detailsList.visible(twoColumns)
+        watchAdapter.showHeader = !twoColumns
+        binding.watchArea.visible(!fullscreen && !shorts)
         binding.controls.setFullscreen(fullscreen && !pip)
         binding.controls.visible(!pip)
         binding.controls.shortsMode = shorts
         binding.shorts.root.visible(shorts)
+        applyChatLayout(fullscreen, pip)
 
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = if (fullscreen && !pip) {
@@ -489,6 +563,12 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
      * the device that way, then auto rotation works again.
      */
     private fun setFullscreen(fullscreen: Boolean) {
+        if (isTablet()) {
+            isTabletFullscreen = fullscreen
+            applyLayout()
+            return
+        }
+
         forcedOrientation = if (fullscreen) {
             ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         } else {
@@ -539,12 +619,115 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     // endregion
 
+    // region Mini player
+
+    private fun canMinimize(): Boolean =
+        !isInPIPMode && !isShortsMode && !viewManager.isPlayerOnlyModeEnabled && viewManager.hasParentView(this)
+
+    /**
+     * Shows the previous screen and keeps the player running (same mechanism as the background playback
+     * of the TV app: the engine is blocked, so it isn't released when the activity is stopped).
+     */
+    private fun minimize() {
+        if (isMiniMode) {
+            return
+        }
+        isMiniMode = true
+        showOverlay(false)
+        blockEngine(true)
+        MiniPlayer.show(this)
+        viewManager.startParentView(this) // the player activity lives in its own task and stays alive
+    }
+
+    private fun restoreFromMiniPlayer() {
+        if (!isMiniMode) {
+            return
+        }
+        isMiniMode = false
+        MiniPlayer.hide()
+        // The mini player rendered on its own surface
+        player?.setVideoSurfaceView(binding.surface)
+    }
+
+    override val exoPlayer: SimpleExoPlayer?
+        get() = player
+
+    override val currentVideo: Video?
+        get() = video
+
+    override fun onMiniPlayPause() = onPlayPause()
+
+    override fun onMiniExpand() {
+        viewManager.startView(PlaybackView::class.java)
+    }
+
+    override fun onMiniClose() {
+        isMiniMode = false
+        MiniPlayer.hide()
+        blockEngine(false)
+        setPlayWhenReady(false)
+        releasePlayer() // saves the position (history)
+        presenter.onFinish()
+        finishWithoutParent() // not part of the view stack anymore
+    }
+
+    // endregion
+
+    // region Live chat
+
+    /**
+     * Portrait: the chat replaces the suggestions below the player (closable).
+     * Fullscreen: transparent overlay on the right side of the video, below the controls.
+     */
+    private fun applyChatLayout(fullscreen: Boolean, pip: Boolean) {
+        val panel = binding.chat.root
+        val target: ViewGroup = if (fullscreen) binding.playerContainer else binding.watchArea
+
+        if (panel.parent !== target) {
+            (panel.parent as? ViewGroup)?.removeView(panel)
+            if (fullscreen) {
+                val width = minOf(dp(320), resources.displayMetrics.widthPixels * 2 / 5)
+                val params = FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END)
+                binding.playerContainer.addView(panel, binding.playerContainer.indexOfChild(binding.controls), params)
+            } else {
+                binding.watchArea.addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            }
+        }
+
+        panel.setBackgroundColor(ContextCompat.getColor(this, if (fullscreen) R.color.st_chat_overlay else R.color.st_background))
+        binding.chat.chatHeader.visible(!fullscreen)
+        binding.chat.chatDivider.visible(!fullscreen)
+        chatAdapter.isOverlay = fullscreen
+        panel.visible(chatReceiver != null && !pip && !isShortsMode)
+
+        if (chatAdapter.itemCount > 0) {
+            binding.chat.chatList.scrollToPosition(chatAdapter.itemCount - 1)
+        }
+    }
+
+    private fun addChatItem(item: ChatItem) {
+        chatAdapter.add(item)
+        // Messages come in bursts, before the list is laid out again: a flag instead of the visible positions
+        if (isChatFollowing || chatAdapter.isOverlay) {
+            binding.chat.chatList.scrollToPosition(chatAdapter.itemCount - 1)
+        }
+    }
+
+    private fun closeChat() {
+        // Same as the chat button of the TV player, also persists the choice
+        presenter.onButtonClicked(CommonR.id.action_chat, PlayerUI.BUTTON_ON)
+        setChatReceiver(null)
+    }
+
+    // endregion
+
     // region Shorts
 
     private fun initShortsOverlay() {
         val shorts = binding.shorts
         shorts.shortsLike.setOnClickListener { onHeaderButton(CommonR.id.action_thumbs_up) }
         shorts.shortsDislike.setOnClickListener { onHeaderButton(CommonR.id.action_thumbs_down) }
+        shorts.shortsComments.setOnClickListener { onHeaderButton(CommonR.id.action_chat) }
         shorts.shortsShare.setOnClickListener { onHeaderButton(CommonR.id.action_share) }
         shorts.shortsMore.setOnClickListener { onSettings() }
         shorts.shortsChannel.setOnClickListener { onHeaderButton(CommonR.id.action_channel) }
@@ -583,6 +766,8 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     override fun onSwipe(next: Boolean) {
         if (next) presenter.onNextClicked() else presenter.onPreviousClicked()
     }
+
+    override fun onSwipeDown() = onCollapse()
 
     // endregion
 
@@ -643,10 +828,10 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     }
 
     override fun onCollapse() {
-        if (isFullscreen()) {
-            setFullscreen(false)
-        } else {
-            finish()
+        when {
+            isFullscreen() -> setFullscreen(false)
+            canMinimize() -> minimize()
+            else -> finish()
         }
     }
 
@@ -705,13 +890,18 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             binding.controls.setTitle(item.getTitleFull() ?: item.getTitle())
             if (watchAdapter.video?.videoId != item.videoId) {
                 binding.watchList.scrollToPosition(0)
+                binding.detailsList.scrollToPosition(0)
                 channelIconUrl = null
             }
             setShortsMode(item.isShorts)
         }
         watchAdapter.setVideo(item)
+        detailsAdapter.setVideo(item)
         updateShortsOverlay()
         mediaSessionConnector?.invalidateMediaSessionMetadata()
+        if (isMiniMode) {
+            MiniPlayer.notifyChanged()
+        }
     }
 
     override fun getVideo(): Video? = if (::exoController.isInitialized) exoController.video else null
@@ -887,6 +1077,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
                 binding.controls.setSubtitlesEnabled(buttonState == PlayerUI.BUTTON_ON)
             CommonR.id.action_thumbs_up, CommonR.id.action_thumbs_down, CommonR.id.action_subscribe -> {
                 watchAdapter.refreshHeader()
+                detailsAdapter.refreshHeader()
                 updateShortsOverlay()
             }
         }
@@ -895,6 +1086,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     override fun setChannelIcon(iconUrl: String?) {
         channelIconUrl = iconUrl
         watchAdapter.setChannelIcon(iconUrl)
+        detailsAdapter.setChannelIcon(iconUrl)
         binding.shorts.shortsAvatar.loadAvatar(iconUrl)
     }
 
@@ -933,12 +1125,33 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     override fun updateEndingTime() = Unit
 
-    override fun setChatReceiver(chatReceiver: ChatReceiver?) = Unit
+    override fun setChatReceiver(chatReceiver: ChatReceiver?) {
+        if (this.chatReceiver === chatReceiver) {
+            return
+        }
+        this.chatReceiver?.setCallback(null)
+        this.chatReceiver = chatReceiver
+        chatAdapter.clear()
+        isChatFollowing = true
+
+        chatReceiver?.setCallback { item ->
+            runOnUiThread {
+                if (this.chatReceiver === chatReceiver && item != null) {
+                    addChatItem(item)
+                }
+            }
+        }
+
+        val pip = isInPIPMode
+        applyChatLayout(isFullscreen() || pip, pip)
+    }
 
     // endregion
 
     companion object {
         private const val SELECTED_VIDEO_ID = "SelectedVideoId"
         private const val PROGRESS_UPDATE_MS = 500L
+        /** Width of the player column of the two column layout (tablets) */
+        private const val MAIN_COLUMN_WEIGHT = 0.65f
     }
 }

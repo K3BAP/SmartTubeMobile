@@ -11,4 +11,5 @@
     <color name="st_chip_text_checked">#0F0F0F</color>
     <color name="st_divider">#303030</color>
     <color name="st_placeholder">#272727</color>
+    <color name="st_link">#3EA6FF</color>
 </resources>
