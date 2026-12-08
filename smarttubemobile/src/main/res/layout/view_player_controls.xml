@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Double tap seek indicators (left/right third of the player) -->
+    <TextView
+        android:id="@+id/seek_back_indicator"
+        style="@style/Widget.SmartTubeMobile.SeekIndicator"
+        android:layout_gravity="center_vertical|start"
+        android:layout_marginStart="32dp"
+        android:drawableTop="@drawable/ic_player_rewind"/>
+
+    <TextView
+        android:id="@+id/seek_forward_indicator"
+        style="@style/Widget.SmartTubeMobile.SeekIndicator"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="32dp"
+        android:drawableTop="@drawable/ic_player_fast_forward"/>
+
+    <FrameLayout
+        android:id="@+id/controls_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_player_scrim">
+
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <ImageButton
+                android:id="@+id/collapse"
+                style="@style/Widget.SmartTubeMobile.PlayerButton"
+                android:contentDescription="@string/player_collapse"
+                android:src="@drawable/ic_player_collapse"/>
+
+            <TextView
+                android:id="@+id/player_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"/>
+
+            <ImageButton
+                android:id="@+id/subtitles_button"
+                style="@style/Widget.SmartTubeMobile.PlayerButton"
+                android:contentDescription="@string/player_subtitles"
+                android:src="@drawable/ic_player_subtitles"/>
+
+            <ImageButton
+                android:id="@+id/settings_button"
+                style="@style/Widget.SmartTubeMobile.PlayerButton"
+                android:contentDescription="@string/player_settings"
+                android:src="@drawable/ic_player_settings"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/center_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/previous"
+                style="@style/Widget.SmartTubeMobile.PlayerButton"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:scaleType="fitCenter"
+                android:padding="10dp"
+                android:contentDescription="@string/player_previous"
+                android:src="@drawable/ic_player_previous"/>
+
+            <ImageButton
+                android:id="@+id/play_pause"
+                style="@style/Widget.SmartTubeMobile.PlayerButton"
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:layout_marginStart="36dp"
+                android:layout_marginEnd="36dp"
+                android:scaleType="fitCenter"
+                android:padding="10dp"
+                android:contentDescription="@string/player_play_pause"
+                android:src="@drawable/ic_player_pause"/>
+
+            <ImageButton
+                android:id="@+id/next"
+                style="@style/Widget.SmartTubeMobile.PlayerButton"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:scaleType="fitCenter"
+                android:padding="10dp"
+                android:contentDescription="@string/player_next"
+                android:src="@drawable/ic_player_next"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/bottom_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/live_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_badge_live"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/live_badge"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"/>
+
+                <TextView
+                    android:id="@+id/time"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"/>
+
+                <ImageButton
+                    android:id="@+id/fullscreen"
+                    style="@style/Widget.SmartTubeMobile.PlayerButton"
+                    android:contentDescription="@string/player_fullscreen"
+                    android:src="@drawable/ic_player_fullscreen"/>
+            </LinearLayout>
+
+            <com.google.android.exoplayer2.ui.DefaultTimeBar
+                android:id="@+id/time_bar"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                app:played_color="@color/st_red"
+                app:scrubber_color="@color/st_red"
+                app:buffered_color="#80FFFFFF"
+                app:unplayed_color="#40FFFFFF"
+                app:ad_marker_color="#FFFFD600"
+                app:bar_height="3dp"
+                app:touch_target_height="24dp"/>
+        </LinearLayout>
+    </FrameLayout>
+</merge>

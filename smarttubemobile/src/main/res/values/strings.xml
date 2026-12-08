@@ -10,4 +10,24 @@
     <string name="nothing_here">Nothing here yet</string>
     <string name="shorts_badge">SHORTS</string>
     <string name="live_badge">LIVE</string>
+
+    <!-- Player and watch page -->
+    <string name="subscribe">Subscribe</string>
+    <string name="subscribed">Subscribed</string>
+    <string name="like">Like</string>
+    <string name="dislike">Dislike</string>
+    <string name="share">Share</string>
+    <string name="save">Save</string>
+    <string name="speed">Speed</string>
+    <string name="playback_mode">Repeat</string>
+    <string name="sponsor_block">SponsorBlock</string>
+    <string name="description">Description</string>
+    <string name="player_collapse">Close player</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_settings">Quality and settings</string>
+    <string name="player_previous">Previous video</string>
+    <string name="player_next">Next video</string>
+    <string name="player_play_pause">Play or pause</string>
+    <string name="player_fullscreen">Fullscreen</string>
+    <string name="seek_seconds">%d seconds</string>
 </resources>

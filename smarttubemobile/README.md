@@ -39,7 +39,7 @@ Die Phone-App registriert in `MobileApplication` eigene Activities für dieselbe
 | `SplashView`    | `ui/splash/SplashActivity`     | fertig      |
 | `BrowseView`    | `ui/browse/BrowseActivity`     | fertig      |
 | `AppDialogView` | `ui/dialog/AppDialogActivity`  | fertig      |
-| `PlaybackView`  | –                              | Phase 2     |
+| `PlaybackView`  | `ui/playback/PlaybackActivity` | fertig      |
 | `SearchView`, `ChannelView`, `ChannelUploadsView`, `SignInView` | – | Phase 3 |
 
 Nicht registrierte Views zeigen einen Hinweis „noch nicht verfügbar“, statt abzustürzen.
@@ -54,6 +54,15 @@ Wichtige Klassen:
   (`VideoGroup`-Aktionen APPEND, REPLACE, REMOVE, SYNC, PREPEND …).
 - `ui/dialog/AppDialogActivity`: alle Menüs und Einstellungen des Kerns als Bottom-Sheet;
   verschachtelte Kategorien werden als Seiten mit Zurück-Pfeil dargestellt.
+- `ui/playback/PlaybackActivity`: Watch-Seite. Nutzt dieselbe Player-Engine wie die TV-App
+  (`ExoPlayerController`, `ExoPlayerInitializer`, alle Controller des `PlaybackPresenter`).
+  Hochformat: Player oben, darunter Details und Vorschläge (`WatchAdapter`).
+  Querformat: Vollbild. Wird bei Rotation nicht neu erzeugt, die Wiedergabe läuft weiter.
+- `ui/playback/PlayerControlsView`: Touch-Steuerung (Tippen blendet ein/aus, Doppeltippen links/rechts
+  spult, Zeitleiste, Vollbild-Button). Das Zahnrad öffnet den Qualitätsdialog des Kerns.
+
+Hintergrundwiedergabe richtet sich nach der Player-Einstellung „Hintergrundmodus“:
+Bild-in-Bild oder nur Ton beim Druck auf Home.
 
 ## Upstream-Updates übernehmen
 
@@ -96,6 +105,7 @@ Neue Änderungen an Upstream-Dateien bitte hier eintragen und so klein wie mögl
 
 1. ~~Phase 0: Modul, Application, CI~~
 2. ~~Phase 1: Browse-Ansicht (Tabs, Chips, Feeds, Shorts-Raster, Einstellungen als Bottom-Sheets)~~
-3. Phase 2: Player und Watch-Seite (Querformat-Vollbild, Hochformat mit Details und Empfehlungen)
+3. ~~Phase 2: Player und Watch-Seite (Querformat-Vollbild, Hochformat mit Details und Empfehlungen)~~
+   Noch offen: Vorschaubilder beim Spulen, Videodrehung/-spiegelung, Debug-Info, Live-Chat
 4. Phase 3: Suche, Kanalseite, Anmeldung, Shorts-Pager
 5. Phase 4: Mini-Player, Kommentare und Chat, TV-spezifische Einstellungen ausblenden, Tablet-Layouts

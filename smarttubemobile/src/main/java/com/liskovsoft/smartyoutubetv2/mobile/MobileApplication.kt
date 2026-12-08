@@ -4,12 +4,14 @@ import androidx.multidex.MultiDexApplication
 import androidx.work.Configuration
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView
+import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData
 import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.BrowseActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.dialog.AppDialogActivity
+import com.liskovsoft.smartyoutubetv2.mobile.ui.playback.PlaybackActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.splash.SplashActivity
 import org.conscrypt.Conscrypt
 import java.security.Provider
@@ -64,8 +66,9 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
         viewManager.register(SplashView::class.java, SplashActivity::class.java) // root, no parent
         viewManager.register(BrowseView::class.java, BrowseActivity::class.java) // root, no parent
         viewManager.register(AppDialogView::class.java, AppDialogActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(PlaybackView::class.java, PlaybackActivity::class.java, BrowseActivity::class.java)
 
         // Not implemented on the phone yet (next phases):
-        // PlaybackView, SearchView, SignInView, ChannelView, ChannelUploadsView, AddDeviceView, WebBrowserView
+        // SearchView, SignInView, ChannelView, ChannelUploadsView, AddDeviceView, WebBrowserView
     }
 }

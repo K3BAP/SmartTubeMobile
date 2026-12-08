@@ -81,6 +81,15 @@
             android:launchMode="singleTask"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"/>
 
+        <!-- Watch page. Not recreated on rotation, so the player keeps running. -->
+        <activity
+            android:name=".ui.playback.PlaybackActivity"
+            android:launchMode="singleTask"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|layoutDirection"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.SmartTubeMobile.Player"/>
+
         <!-- Menus and settings of the shared core, shown as a bottom sheet -->
         <activity
             android:name=".ui.dialog.AppDialogActivity"

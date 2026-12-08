@@ -7,4 +7,24 @@
     <string name="retry">Erneut versuchen</string>
     <string name="nothing_here">Hier gibt es noch nichts</string>
     <string name="live_badge">LIVE</string>
+
+    <!-- Player and watch page -->
+    <string name="subscribe">Abonnieren</string>
+    <string name="subscribed">Abonniert</string>
+    <string name="like">Mag ich</string>
+    <string name="dislike">Mag ich nicht</string>
+    <string name="share">Teilen</string>
+    <string name="save">Speichern</string>
+    <string name="speed">Geschwindigkeit</string>
+    <string name="playback_mode">Wiederholen</string>
+    <string name="sponsor_block">SponsorBlock</string>
+    <string name="description">Beschreibung</string>
+    <string name="player_collapse">Player schließen</string>
+    <string name="player_subtitles">Untertitel</string>
+    <string name="player_settings">Qualität und Einstellungen</string>
+    <string name="player_previous">Vorheriges Video</string>
+    <string name="player_next">Nächstes Video</string>
+    <string name="player_play_pause">Abspielen oder pausieren</string>
+    <string name="player_fullscreen">Vollbild</string>
+    <string name="seek_seconds">%d Sekunden</string>
 </resources>

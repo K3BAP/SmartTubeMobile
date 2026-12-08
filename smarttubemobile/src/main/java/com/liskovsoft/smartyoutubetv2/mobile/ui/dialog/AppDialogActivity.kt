@@ -43,6 +43,10 @@ class AppDialogActivity : MobileActivity(), AppDialogView {
 
     override val isPartOfViewStack: Boolean = false
 
+    // Translucent window, the calling screen stays visible behind the sheet
+    override val themeResId: Int
+        get() = R.style.Theme_SmartTubeMobile_Dialog
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -63,6 +67,9 @@ class AppDialogActivity : MobileActivity(), AppDialogView {
         behavior.state = BottomSheetBehavior.STATE_HIDDEN
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
+                if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    binding.scrim.animate().alpha(1f).setDuration(150).start()
+                }
                 if (newState == BottomSheetBehavior.STATE_HIDDEN && pages.isNotEmpty()) {
                     closeNow()
                 }
