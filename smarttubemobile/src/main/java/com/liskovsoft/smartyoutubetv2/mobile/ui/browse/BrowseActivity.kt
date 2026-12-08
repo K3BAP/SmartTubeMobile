@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.PhoneAbout
+import com.liskovsoft.smartyoutubetv2.mobile.PhoneUpdater
 import com.liskovsoft.smartyoutubetv2.mobile.TvOnlySettings
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityBrowseBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
@@ -119,6 +120,7 @@ class BrowseActivity : MobileActivity(), BrowseView {
     override fun onResume() {
         super.onResume()
         presenter.onViewResumed()
+        PhoneUpdater.checkOnStart(this)
     }
 
     override fun onPause() {

@@ -14,6 +14,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Same secrets as the upstream CI.yml: the release APKs are signed when they are set
+      HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
 
     steps:
       - name: Checkout Code
@@ -31,12 +34,39 @@ jobs:
       - name: Grant Gradle permissions
         run: chmod +x gradlew
 
+      - name: Configure Build Signing
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "${RUNNER_TEMP}/key.jks"
+          {
+            echo "storePassword=${KEY_STORE_PASSWORD}"
+            echo "keyAlias=${ALIAS}"
+            echo "keyPassword=${KEY_PASSWORD}"
+            echo "storeFile=${RUNNER_TEMP}/key.jks"
+          } > keystore.properties
+
       - name: Build debug APK
         run: ./gradlew :smarttubemobile:assembleDebug
 
-      - name: Upload APK
+      # Separate run: the ABI splits are only enabled for release tasks (see smarttubemobile/build.gradle)
+      - name: Build release APKs
+        run: ./gradlew :smarttubemobile:assembleRelease -PupdateRepo="${GITHUB_REPOSITORY}"
+
+      - name: Upload debug APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: SmartTubeMobile_debug_${{ github.run_number }}
           path: ./smarttubemobile/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload release APKs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: SmartTubeMobile_release${{ env.HAS_SIGNING_KEY != 'true' && '_unsigned' || '' }}_${{ github.run_number }}
+          path: ./smarttubemobile/build/outputs/apk/release/*.apk
           if-no-files-found: error

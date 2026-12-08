@@ -4,6 +4,16 @@ apply from: gradle.ext.sharedModulesConstants
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
+// Version of the phone app: the release workflow (.github/workflows/mobile-release.yml) builds the tag
+// mobile-v<versionName>. The versionCode follows from it (1.2.3 -> 1002003), so it always grows.
+def mobileVersionName = "0.1.0"
+def mobileVersionCode = mobileVersionName.tokenize('.').collect { it as int }.with { it[0] * 1000000 + it[1] * 1000 + it[2] }
+
+// Update channel: the GitHub releases of this repository (CI passes -PupdateRepo=<owner/repo> of the fork).
+// -PupdateManifestUrl=<url> points a test build to another manifest.
+def updateRepo = project.findProperty('updateRepo') ?: 'K3BAP/SmartTubeMobile'
+def updateManifestUrl = project.findProperty('updateManifestUrl') ?: "https://github.com/${updateRepo}/releases/latest/download/smarttubemobile.json"
+
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
@@ -29,10 +39,11 @@ android {
         applicationId "app.smarttube.mobile"
         minSdkVersion 21
         targetSdkVersion project.properties.compileSdkVersion
-        versionCode 1
-        versionName "0.1.0"
+        versionCode mobileVersionCode
+        versionName mobileVersionName
         multiDexEnabled = true
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
+        buildConfigField "String", "UPDATE_REPO", "\"${updateRepo}\""
 
         // :common has the flavors stbeta/ststable/stfdroid. 'stfdroid' carries no update urls,
         // so the TV app's update checker never offers TV builds to the phone app.
@@ -61,21 +72,36 @@ android {
     buildTypes {
         release {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "String", "UPDATE_MANIFEST_URL", "\"${updateManifestUrl}\""
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
         }
         debug {
             applicationIdSuffix ".debug"
+            buildConfigField "String", "UPDATE_MANIFEST_URL", '""' // other package name: release updates don't apply
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
         }
     }
 
+    // Release: one small APK per ABI (the native libs, mostly the JS engine for the stream signatures,
+    // take ~15 MB per ABI) plus a universal APK. Debug stays a single universal APK.
+    splits {
+        abi {
+            enable gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'
+            universalApk true
+        }
+    }
+
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            output.outputFileName = new File(sprintf("SmartTubeMobile_%s_%s.apk", [variant.versionName, variant.buildType.name]))
+            def abi = output.getFilter(com.android.build.OutputFile.ABI)
+            def suffix = abi != null ? "_" + abi : ""
+            output.outputFileName = new File(sprintf("SmartTubeMobile_%s_%s%s.apk", [variant.versionName, variant.buildType.name, suffix]))
         }
     }
 

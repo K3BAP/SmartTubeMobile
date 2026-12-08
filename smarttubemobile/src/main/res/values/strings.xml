@@ -59,4 +59,6 @@
     <string name="live_chat_teaser">Show the chat of the live stream</string>
     <string name="close">Close</string>
     <string name="about_based_on">Based on SmartTube (sources)</string>
+    <string name="update_auto_check">Check for updates automatically</string>
+    <string name="update_downloading">Downloading the update…</string>
 </resources>

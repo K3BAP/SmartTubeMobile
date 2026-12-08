@@ -1,11 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.common
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.view.View
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.RequestManager
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
@@ -47,14 +50,27 @@ fun View.visible(show: Boolean) {
     visibility = if (show) View.VISIBLE else View.GONE
 }
 
+/**
+ * Glide for this view, or null when its activity is already destroyed (Glide throws then).
+ * The shared PlaybackPresenter keeps calling a finished watch page until a new one is created.
+ */
+private fun ImageView.glide(): RequestManager? {
+    var ctx: Context? = context
+    while (ctx is ContextWrapper && ctx !is Activity) {
+        ctx = ctx.baseContext
+    }
+    return if (ctx is Activity && ctx.isDestroyed) null else Glide.with(context)
+}
+
 fun ImageView.loadThumbnail(url: String?) {
     if (url.isNullOrEmpty()) {
-        Glide.with(context).clear(this)
+        glide()?.clear(this)
         setImageDrawable(null)
         return
     }
 
-    Glide.with(context)
+    val glide = glide() ?: return
+    glide
         .load(url)
         .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
         .transition(DrawableTransitionOptions.withCrossFade(150))
@@ -63,12 +79,13 @@ fun ImageView.loadThumbnail(url: String?) {
 
 fun ImageView.loadAvatar(url: String?) {
     if (url.isNullOrEmpty()) {
-        Glide.with(context).clear(this)
+        glide()?.clear(this)
         setImageResource(R.drawable.bg_placeholder_round)
         return
     }
 
-    Glide.with(context)
+    val glide = glide() ?: return
+    glide
         .load(url)
         .circleCrop()
         .placeholder(R.drawable.bg_placeholder_round)

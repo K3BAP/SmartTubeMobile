@@ -25,8 +25,90 @@ Das APK liegt danach unter `smarttubemobile/build/outputs/apk/debug/`.
 Die Debug-Variante hat die App-ID `app.smarttube.mobile.debug` und kann parallel zur
 TV-App und zu einer Release-Version installiert werden.
 
-Die CI baut das Modul über `.github/workflows/mobile.yml` (eigene Datei, `CI.yml` von
-Upstream bleibt unverändert).
+### Release
+
+```bash
+JAVA_HOME=/pfad/zu/jdk-17 ./gradlew :smarttubemobile:assembleRelease
+```
+
+Ergebnis unter `smarttubemobile/build/outputs/apk/release/`: ein APK pro Architektur
+(`…_release_arm64-v8a.apk` für aktuelle Handys, außerdem `armeabi-v7a`, `x86`, `x86_64`, je etwa 27 MB)
+und ein universelles `…_release.apk` (etwa 65 MB, enthält alle Architekturen). Die Aufteilung gilt nur für
+Release-Builds, Debug bleibt ein universelles APK.
+
+#### Signieren
+
+Signiert wird mit einer `keystore.properties` im Wurzelverzeichnis (dasselbe Format wie bei der TV-App).
+Ohne die Datei entstehen unsignierte APKs, die sich nicht installieren lassen. Die Datei steht nicht in
+`.gitignore` (Upstream-Datei): `keystore.properties` und den Keystore nie committen, den Keystore am besten
+außerhalb des Repositorys ablegen.
+
+```properties
+storeFile=/Users/<name>/keys/smarttubemobile.jks
+storePassword=<Passwort des Keystores>
+keyAlias=smarttubemobile
+keyPassword=<Passwort des Schlüssels>
+```
+
+Keystore anlegen (einmalig, `keytool` gehört zum JDK):
+
+```bash
+keytool -genkeypair -v -keystore ~/keys/smarttubemobile.jks -alias smarttubemobile -keyalg RSA -keysize 4096 -validity 36500
+```
+
+Alle Updates müssen mit demselben Schlüssel signiert sein. Geht der Keystore verloren, lässt sich die App
+nur noch durch Deinstallieren (Daten weg) und Neuinstallieren aktualisieren: Keystore und Passwörter sichern.
+
+Die CI braucht vier Repository-Secrets (Settings → Secrets and variables → Actions, dieselben Namen wie im
+Upstream-CI):
+
+| Secret | Inhalt |
+|---|---|
+| `SIGNING_KEY` | der Keystore als Base64: `base64 -i ~/keys/smarttubemobile.jks \| pbcopy` (macOS) |
+| `KEY_STORE_PASSWORD` | `storePassword` |
+| `ALIAS` | `keyAlias` |
+| `KEY_PASSWORD` | `keyPassword` |
+
+#### CI
+
+- `.github/workflows/mobile.yml`: baut bei Push auf `master` und bei Pull Requests Debug und Release
+  (Artefakte zum Herunterladen, ohne `SIGNING_KEY` heißt das Release-Artefakt `…_unsigned`).
+- `.github/workflows/mobile-release.yml`: veröffentlicht ein GitHub-Release, siehe unten.
+- Die Upstream-Workflows bleiben unverändert. Im Fork ist „Build Debug APK“ (`CI.yml`, baut die TV-App)
+  unter Actions abgeschaltet; `cleanup.yml` läuft in Forks ohnehin nicht.
+
+#### Neue Version veröffentlichen
+
+1. `mobileVersionName` oben in `smarttubemobile/build.gradle` erhöhen (z. B. `0.2.0`). Der `versionCode`
+   ergibt sich daraus (`0.2.0` → `2000`), er steigt also automatisch.
+2. Committen und nach `master` pushen.
+3. Tag setzen und pushen; jede Zeile der Tag-Nachricht wird ein Eintrag der Änderungsliste:
+
+   ```bash
+   git tag -a mobile-v0.2.0 -m "Schnellerer Start" -m "Neu: …"
+   git push origin mobile-v0.2.0
+   ```
+
+   Ohne Nachricht (`git tag mobile-v0.2.0`) nimmt der Workflow die Commits des Moduls seit dem letzten Release.
+
+Der Workflow bricht ab, wenn Tag und `mobileVersionName` nicht passen oder `SIGNING_KEY` fehlt. Sonst baut er
+die signierten APKs und legt das Release `mobile-v0.2.0` mit den APKs und dem Update-Manifest
+`smarttubemobile.json` an.
+
+#### Updates in der App
+
+`PhoneUpdater` liest beim Start (höchstens alle 12 Stunden) das Manifest des neuesten Releases,
+`https://github.com/<repo>/releases/latest/download/smarttubemobile.json`. Ist die Version neuer, zeigt die App
+Version und Änderungen; erst „Update installieren“ lädt das APK für die Architektur des Geräts (über den
+`AppUpdateChecker` von Upstream) und öffnet die Installation des Systems. In „Über“: Update-Suche von Hand,
+automatische Suche an/aus, Link zu den Releases.
+
+- Das Repository steht in `smarttubemobile/build.gradle` (`updateRepo`); die CI setzt das eigene Repository
+  ein (`-PupdateRepo`), ein weiterer Fork bekommt also seine eigenen Updates.
+- Testen mit eigenem Manifest: `-PupdateManifestUrl=http://10.0.2.2:8765/smarttubemobile.json` (Emulator → Mac).
+- Debug-Builds (`app.smarttube.mobile.debug`) haben keinen Update-Kanal, die Releases sind eine andere App.
+- Die Update-Prüfung der TV-App bleibt aus (`PhoneDefaults`): Sie würde TV-Updates laden, und zwar jedes Mal
+  im Hintergrund.
 
 ## Architektur
 
@@ -160,5 +242,6 @@ Neue Änderungen an Upstream-Dateien bitte hier eintragen und so klein wie mögl
 4. ~~Phase 3: Suche, Kanalseite, Anmeldung, Shorts-Pager~~
 5. ~~Phase 4: Mini-Player, Kommentare und Chat, TV-spezifische Einstellungen ausblenden, Tablet-Layouts~~
 
-Ideen für später: eigener Update-Kanal für die Phone-App, Vorschaubilder beim Spulen,
-Benachrichtigungen für neue Videos.
+6. ~~Release: ABI-APKs, Release-Workflow per Tag, Updates aus den GitHub-Releases des Forks~~
+
+Ideen für später: Vorschaubilder beim Spulen, Benachrichtigungen für neue Videos.

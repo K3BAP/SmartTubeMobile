@@ -19,8 +19,9 @@ object PhoneDefaults {
             tweaks.isDontResizeVideoToFitDialogEnabled = true
         }
 
-        // The update check of the shared core downloads and installs the TV app (its update manifests).
-        // The phone app is updated on its own, so the check on start and the "Check for updates" menu item are off.
+        // The update check of the shared core downloads the TV app (its update manifests) in the background.
+        // The phone app has its own update channel (PhoneUpdater, in About), so the shared check on start
+        // and the "Check for updates" item of the context menus are off.
         val updateChecker = AppUpdateChecker(context, null)
         if (updateChecker.isUpdateCheckEnabled) {
             updateChecker.setUpdateCheckEnabled(false)

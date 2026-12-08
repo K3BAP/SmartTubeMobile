@@ -55,7 +55,7 @@ object TvOnlySettings {
         CommonR.string.disable_ok_long_press,
         CommonR.string.return_to_launcher,
         CommonR.string.search_exit_shortcut,
-        CommonR.string.check_for_updates, // updates of the TV app, see PhoneDefaults
+        CommonR.string.check_for_updates, // context menu item, checks for TV app updates (see PhoneDefaults)
         // Main UI
         CommonR.string.app_corner_clock,
         CommonR.string.channels_old_look,
