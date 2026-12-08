@@ -90,6 +90,27 @@
             android:resizeableActivity="true"
             android:theme="@style/Theme.SmartTubeMobile.Player"/>
 
+        <activity
+            android:name=".ui.search.SearchActivity"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"/>
+
+        <activity
+            android:name=".ui.channel.ChannelActivity"
+            android:launchMode="singleTask"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"/>
+
+        <activity
+            android:name=".ui.channel.ChannelUploadsActivity"
+            android:launchMode="singleTask"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"/>
+
+        <activity
+            android:name=".ui.signin.SignInActivity"
+            android:launchMode="singleTask"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"/>
+
         <!-- Menus and settings of the shared core, shown as a bottom sheet -->
         <activity
             android:name=".ui.dialog.AppDialogActivity"

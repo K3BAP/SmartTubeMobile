@@ -40,7 +40,11 @@ Die Phone-App registriert in `MobileApplication` eigene Activities für dieselbe
 | `BrowseView`    | `ui/browse/BrowseActivity`     | fertig      |
 | `AppDialogView` | `ui/dialog/AppDialogActivity`  | fertig      |
 | `PlaybackView`  | `ui/playback/PlaybackActivity` | fertig      |
-| `SearchView`, `ChannelView`, `ChannelUploadsView`, `SignInView` | – | Phase 3 |
+| `SearchView`    | `ui/search/SearchActivity`     | fertig      |
+| `ChannelView`   | `ui/channel/ChannelActivity`   | fertig      |
+| `ChannelUploadsView` | `ui/channel/ChannelUploadsActivity` | fertig |
+| `SignInView`    | `ui/signin/SignInActivity`     | fertig      |
+| `AddDeviceView`, `WebBrowserView`, `ChatView`, `CommentsView` | – | offen |
 
 Nicht registrierte Views zeigen einen Hinweis „noch nicht verfügbar“, statt abzustürzen.
 
@@ -60,6 +64,15 @@ Wichtige Klassen:
   Querformat: Vollbild. Wird bei Rotation nicht neu erzeugt, die Wiedergabe läuft weiter.
 - `ui/playback/PlayerControlsView`: Touch-Steuerung (Tippen blendet ein/aus, Doppeltippen links/rechts
   spult, Zeitleiste, Vollbild-Button). Das Zahnrad öffnet den Qualitätsdialog des Kerns.
+- Shorts: Ist das Video ein Short, zeigt `PlaybackActivity` den Player bildschirmfüllend mit
+  Shorts-Overlay (Kanal, Titel, Like/Dislike/Teilen). Tippen pausiert, Wischen nach oben/unten
+  ruft `onNextClicked`/`onPreviousClicked` des Presenters auf.
+- `ui/feed/SectionedFeedAdapter`: vertikaler Feed aus mehreren `VideoGroup`s (Regale oder große
+  Karten, Kanäle als Kanalzeilen). Basis für Suchergebnisse, Kanalseite und Watch-Seite.
+- `ui/search/SearchActivity`: Suchfeld in der Toolbar, Vorschläge und Verlauf beim Tippen
+  (Lange drücken entfernt einen Verlaufseintrag), Spracheingabe, Suchfilter über das Menü.
+- `ui/signin/SignInActivity`: Geräte-Code-Anmeldung wie in der TV-App (Link, Code, QR-Code).
+  Erreichbar über den Konto-Button (`AccountSettingsPresenter`) oder den Hinweis in leeren Bereichen.
 
 Hintergrundwiedergabe richtet sich nach der Player-Einstellung „Hintergrundmodus“:
 Bild-in-Bild oder nur Ton beim Druck auf Home.
@@ -107,5 +120,5 @@ Neue Änderungen an Upstream-Dateien bitte hier eintragen und so klein wie mögl
 2. ~~Phase 1: Browse-Ansicht (Tabs, Chips, Feeds, Shorts-Raster, Einstellungen als Bottom-Sheets)~~
 3. ~~Phase 2: Player und Watch-Seite (Querformat-Vollbild, Hochformat mit Details und Empfehlungen)~~
    Noch offen: Vorschaubilder beim Spulen, Videodrehung/-spiegelung, Debug-Info, Live-Chat
-4. Phase 3: Suche, Kanalseite, Anmeldung, Shorts-Pager
+4. ~~Phase 3: Suche, Kanalseite, Anmeldung, Shorts-Pager~~
 5. Phase 4: Mini-Player, Kommentare und Chat, TV-spezifische Einstellungen ausblenden, Tablet-Layouts

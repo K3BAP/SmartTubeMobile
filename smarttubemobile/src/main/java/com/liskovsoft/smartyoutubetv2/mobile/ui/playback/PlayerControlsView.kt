@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.ui.DefaultTimeBar
@@ -18,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.common.visible
 /**
  * Touch controls of the phone player (YouTube app style):
  * single tap toggles the controls, double tap on the left/right third seeks, a time bar at the bottom.
+ * In [shortsMode] a tap pauses and a vertical swipe switches to the next/previous short.
  *
  * The view only draws and reports user actions. Playback state comes from [update].
  */
@@ -41,6 +43,8 @@ class PlayerControlsView @JvmOverloads constructor(
         fun onSubtitlesLong()
         /** Any interaction with visible controls (restarts the auto hide timer) */
         fun onInteraction()
+        /** Shorts mode: vertical swipe, [next] is true for a swipe up */
+        fun onSwipe(next: Boolean)
     }
 
     var callbacks: Callbacks? = null
@@ -58,12 +62,24 @@ class PlayerControlsView @JvmOverloads constructor(
     private val timeBar: DefaultTimeBar
     private val seekBack: TextView
     private val seekForward: TextView
+    private val centerIndicator: ImageView
 
     private var isScrubbing = false
     private var durationMs = C.TIME_UNSET
     private var accumulatedSeekMs = 0L
     private var accumulatedDirection = 0
     private val hideSeekIndicators = Runnable { resetSeekIndicators() }
+    private var isPlaying = false
+
+    /**
+     * Shorts mode (YouTube Shorts style): no controls, a tap pauses, a vertical swipe opens the next/previous short.
+     */
+    var shortsMode: Boolean = false
+        set(value) {
+            field = value
+            if (value) showControls(false)
+            updateCenterIndicator()
+        }
 
     val isControlsShown: Boolean
         get() = controlsRoot.visibility == View.VISIBLE
@@ -72,6 +88,10 @@ class PlayerControlsView @JvmOverloads constructor(
         override fun onDown(e: MotionEvent): Boolean = true
 
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            if (shortsMode) {
+                callbacks?.onPlayPause()
+                return true
+            }
             // Keep seeking while the user taps fast after a double tap (like the YouTube app)
             if (accumulatedDirection != 0 && directionOf(e.x) == accumulatedDirection) {
                 seek(accumulatedDirection)
@@ -81,7 +101,24 @@ class PlayerControlsView @JvmOverloads constructor(
             return true
         }
 
+        override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+            if (!shortsMode || e1 == null) {
+                return false
+            }
+            val dy = e2.y - e1.y
+            val dx = e2.x - e1.x
+            if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > height / 8f) {
+                callbacks?.onSwipe(next = dy < 0)
+                return true
+            }
+            return false
+        }
+
         override fun onDoubleTap(e: MotionEvent): Boolean {
+            if (shortsMode) {
+                callbacks?.onPlayPause()
+                return true
+            }
             val direction = directionOf(e.x)
             if (direction == 0) {
                 callbacks?.onToggleControls()
@@ -107,6 +144,8 @@ class PlayerControlsView @JvmOverloads constructor(
         timeBar = findViewById(R.id.time_bar)
         seekBack = findViewById(R.id.seek_back_indicator)
         seekForward = findViewById(R.id.seek_forward_indicator)
+        centerIndicator = findViewById(R.id.center_indicator)
+        centerIndicator.setImageResource(R.drawable.ic_player_play)
 
         playPause.setOnClickListener { callbacks?.onPlayPause(); callbacks?.onInteraction() }
         previous.setOnClickListener { callbacks?.onPrevious() }
@@ -145,7 +184,7 @@ class PlayerControlsView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean = gestures.onTouchEvent(event)
 
     fun showControls(show: Boolean) {
-        controlsRoot.visible(show)
+        controlsRoot.visible(show && !shortsMode)
     }
 
     fun setTitle(text: CharSequence?) {
@@ -158,7 +197,14 @@ class PlayerControlsView @JvmOverloads constructor(
     }
 
     fun setPlaying(isPlaying: Boolean) {
+        this.isPlaying = isPlaying
         playPause.setImageResource(if (isPlaying) R.drawable.ic_player_pause else R.drawable.ic_player_play)
+        updateCenterIndicator()
+    }
+
+    /** Shorts mode: a play icon in the center while paused */
+    private fun updateCenterIndicator() {
+        centerIndicator.visibility = if (shortsMode && !isPlaying) View.VISIBLE else View.INVISIBLE
     }
 
     fun setEnded() {

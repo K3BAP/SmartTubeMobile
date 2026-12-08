@@ -50,6 +50,10 @@
             android:id="@+id/controls"
             android:layout_width="match_parent"
             android:layout_height="match_parent"/>
+
+        <include
+            android:id="@+id/shorts"
+            layout="@layout/view_shorts_overlay"/>
     </FrameLayout>
 
     <androidx.recyclerview.widget.RecyclerView

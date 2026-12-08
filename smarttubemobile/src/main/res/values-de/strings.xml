@@ -27,4 +27,22 @@
     <string name="player_play_pause">Abspielen oder pausieren</string>
     <string name="player_fullscreen">Vollbild</string>
     <string name="seek_seconds">%d Sekunden</string>
+
+    <!-- Search, channel, sign in -->
+    <string name="back">Zurück</string>
+    <string name="search_hint">YouTube durchsuchen</string>
+    <string name="clear">Löschen</string>
+    <string name="voice_search">Sprachsuche</string>
+    <string name="search_fill">In die Suche übernehmen</string>
+    <string name="voice_not_available">Sprachsuche ist auf diesem Gerät nicht verfügbar</string>
+    <string name="search_in_channel">Im Kanal suchen</string>
+    <string name="sorting">Sortierung</string>
+    <string name="sign_in_title">Anmelden</string>
+    <string name="sign_in_step1">1. Öffne %1$s auf diesem oder einem anderen Gerät</string>
+    <string name="sign_in_step2">2. Gib diesen Code ein:</string>
+    <string name="sign_in_open_browser">Im Browser öffnen</string>
+    <string name="sign_in_copy">Code kopieren</string>
+    <string name="sign_in_copied">Code kopiert</string>
+    <string name="sign_in_waiting">Warte auf Bestätigung…</string>
+    <string name="sign_in_done">Fertig</string>
 </resources>

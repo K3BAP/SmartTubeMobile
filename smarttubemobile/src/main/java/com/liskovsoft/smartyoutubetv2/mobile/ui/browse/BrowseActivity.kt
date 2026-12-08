@@ -15,7 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
@@ -146,7 +146,8 @@ class BrowseActivity : MobileActivity(), BrowseView {
                     true
                 }
                 R.id.action_account -> {
-                    AccountSelectionPresenter.instance(this).show(true)
+                    // Account switching, sign in and sign out (the TV account selection has no sign in entry)
+                    AccountSettingsPresenter.instance(this).show()
                     true
                 }
                 else -> false
@@ -231,7 +232,9 @@ class BrowseActivity : MobileActivity(), BrowseView {
         }
 
         val section = sections[minOf(index, sections.size - 1)]
-        selectSectionById(section.id, true)
+        // Like the leanback headers: selecting the current section again doesn't reload it.
+        // A second load would cancel the running one (and its shared requests), leaving the section empty.
+        selectSectionById(section.id, notifyPresenter = section.id != currentSectionId)
     }
 
     override fun updateSection(group: VideoGroup?) {

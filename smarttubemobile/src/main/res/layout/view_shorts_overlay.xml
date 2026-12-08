@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shorts mode: title and channel bottom left, actions on the right (YouTube Shorts style) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/shorts_overlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_bottom_gradient"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginEnd="72dp"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:id="@+id/shorts_channel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <ImageView
+                android:id="@+id/shorts_avatar"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_placeholder_round"
+                android:importantForAccessibility="no"/>
+
+            <TextView
+                android:id="@+id/shorts_author"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:shadowColor="#80000000"
+                android:shadowRadius="4"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/shorts_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:shadowColor="#80000000"
+            android:shadowRadius="4"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="64dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="24dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView android:id="@+id/shorts_like" style="@style/Widget.SmartTubeMobile.ShortsAction"
+            android:drawableTop="@drawable/ic_shorts_like"/>
+        <TextView android:id="@+id/shorts_dislike" style="@style/Widget.SmartTubeMobile.ShortsAction"
+            android:drawableTop="@drawable/ic_shorts_dislike" android:text="@string/dislike"/>
+        <TextView android:id="@+id/shorts_share" style="@style/Widget.SmartTubeMobile.ShortsAction"
+            android:drawableTop="@drawable/ic_shorts_share" android:text="@string/share"/>
+        <TextView android:id="@+id/shorts_more" style="@style/Widget.SmartTubeMobile.ShortsAction"
+            android:drawableTop="@drawable/ic_player_settings" android:text=""/>
+    </LinearLayout>
+</FrameLayout>

@@ -30,4 +30,22 @@
     <string name="player_play_pause">Play or pause</string>
     <string name="player_fullscreen">Fullscreen</string>
     <string name="seek_seconds">%d seconds</string>
+
+    <!-- Search, channel, sign in -->
+    <string name="back">Back</string>
+    <string name="search_hint">Search YouTube</string>
+    <string name="clear">Clear</string>
+    <string name="voice_search">Search with your voice</string>
+    <string name="search_fill">Insert into search</string>
+    <string name="voice_not_available">Voice search is not available on this device</string>
+    <string name="search_in_channel">Search in channel</string>
+    <string name="sorting">Sorting</string>
+    <string name="sign_in_title">Sign in</string>
+    <string name="sign_in_step1">1. Open %1$s on this or another device</string>
+    <string name="sign_in_step2">2. Enter this code:</string>
+    <string name="sign_in_open_browser">Open in browser</string>
+    <string name="sign_in_copy">Copy code</string>
+    <string name="sign_in_copied">Code copied</string>
+    <string name="sign_in_waiting">Waiting for confirmation…</string>
+    <string name="sign_in_done">Done</string>
 </resources>

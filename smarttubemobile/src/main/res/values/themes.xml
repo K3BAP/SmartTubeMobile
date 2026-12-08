@@ -81,6 +81,11 @@
         <item name="android:textColor">@color/st_on_background</item>
     </style>
 
+    <style name="TextAppearance.SmartTubeMobile.ToolbarTitle" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/st_on_background</item>
+    </style>
+
     <!-- Watch page: black status bar above the player (like the YouTube app) -->
     <style name="Theme.SmartTubeMobile.Player">
         <item name="android:statusBarColor">#000000</item>
@@ -106,6 +111,21 @@
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:visibility">invisible</item>
+    </style>
+
+    <style name="Widget.SmartTubeMobile.ShortsAction" parent="">
+        <item name="android:layout_width">64dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:shadowColor">#80000000</item>
+        <item name="android:shadowRadius">4</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
     <style name="Widget.SmartTubeMobile.WatchAction" parent="">

@@ -16,6 +16,7 @@ import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.exoplayer2.C
@@ -49,6 +50,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityPlaybackBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.hintIfNotAvailable
+import com.liskovsoft.smartyoutubetv2.mobile.ui.common.loadAvatar
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.loadThumbnail
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.visible
 import com.liskovsoft.smartyoutubetv2.mobile.ui.feed.FeedCallbacks
@@ -58,7 +60,7 @@ import com.liskovsoft.smartyoutubetv2.common.R as CommonR
 
 /**
  * Watch page of the phone app: player on top, details and suggestions below,
- * fullscreen player in landscape.
+ * fullscreen player in landscape. Shorts play full screen, swiping up/down opens the next/previous short.
  *
  * Implements the shared [PlaybackView]. All playback logic (format selection, suggestions, history,
  * SponsorBlock, playback modes...) lives in the controllers of the shared [PlaybackPresenter],
@@ -88,6 +90,10 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     private var pixelRatio = 1f
     private var selectedVideoId: String? = null
     private var defaultSystemUiFlags = 0
+    private var channelIconUrl: String? = null
+
+    /** Shorts are shown full screen with a vertical pager (YouTube Shorts style) */
+    private var isShortsMode = false
 
     /** Orientation forced by the fullscreen button. Released once the device is turned that way. */
     private var forcedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -128,6 +134,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         }
 
         binding.controls.callbacks = this
+        initShortsOverlay()
         binding.controls.seekIncrementMs = PlayerData.instance(this).seekIncrementMs.toLong()
 
         watchAdapter = WatchAdapter(this, this)
@@ -447,9 +454,10 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     private fun applyLayout() {
         val pip = isInPIPMode
         val fullscreen = isFullscreen() || pip
+        val shorts = isShortsMode && !pip
 
         val params = binding.playerContainer.layoutParams
-        if (fullscreen) {
+        if (fullscreen || shorts) {
             params.height = ViewGroup.LayoutParams.MATCH_PARENT
         } else {
             val width = resources.displayMetrics.widthPixels
@@ -457,9 +465,11 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         }
         binding.playerContainer.layoutParams = params
 
-        binding.watchList.visible(!fullscreen)
+        binding.watchList.visible(!fullscreen && !shorts)
         binding.controls.setFullscreen(fullscreen && !pip)
         binding.controls.visible(!pip)
+        binding.controls.shortsMode = shorts
+        binding.shorts.root.visible(shorts)
 
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = if (fullscreen && !pip) {
@@ -529,6 +539,53 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     // endregion
 
+    // region Shorts
+
+    private fun initShortsOverlay() {
+        val shorts = binding.shorts
+        shorts.shortsLike.setOnClickListener { onHeaderButton(CommonR.id.action_thumbs_up) }
+        shorts.shortsDislike.setOnClickListener { onHeaderButton(CommonR.id.action_thumbs_down) }
+        shorts.shortsShare.setOnClickListener { onHeaderButton(CommonR.id.action_share) }
+        shorts.shortsMore.setOnClickListener { onSettings() }
+        shorts.shortsChannel.setOnClickListener { onHeaderButton(CommonR.id.action_channel) }
+    }
+
+    private fun setShortsMode(shorts: Boolean) {
+        if (isShortsMode == shorts) {
+            return
+        }
+        isShortsMode = shorts
+        if (shorts) {
+            showOverlay(false)
+        }
+        applyLayout()
+    }
+
+    private fun updateShortsOverlay() {
+        val item = video
+        val shorts = binding.shorts
+        shorts.shortsTitle.text = item?.getTitle()
+        shorts.shortsAuthor.text = item?.getAuthor()
+        shorts.shortsAvatar.loadAvatar(channelIconUrl)
+        shorts.shortsLike.text = item?.likeCount?.takeIf { it.isNotEmpty() } ?: getString(R.string.like)
+
+        val liked = getButtonState(CommonR.id.action_thumbs_up) == PlayerUI.BUTTON_ON
+        val disliked = getButtonState(CommonR.id.action_thumbs_down) == PlayerUI.BUTTON_ON
+        setShortsActionSelected(shorts.shortsLike, liked)
+        setShortsActionSelected(shorts.shortsDislike, disliked)
+    }
+
+    private fun setShortsActionSelected(view: TextView, selected: Boolean) {
+        val color = if (selected) ContextCompat.getColor(this, R.color.st_red) else 0xFFFFFFFF.toInt()
+        view.compoundDrawablesRelative.filterNotNull().forEach { it.mutate().setTint(color) }
+    }
+
+    override fun onSwipe(next: Boolean) {
+        if (next) presenter.onNextClicked() else presenter.onPreviousClicked()
+    }
+
+    // endregion
+
     // region PlayerControlsView.Callbacks
 
     override fun onToggleControls() {
@@ -543,7 +600,14 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             setPlayWhenReady(true)
             return
         }
-        if (getPlayWhenReady()) presenter.onPauseClicked() else presenter.onPlayClicked()
+        // Like the leanback glue of the TV app: toggle the player, then notify the controllers
+        if (getPlayWhenReady()) {
+            setPlayWhenReady(false)
+            presenter.onPauseClicked()
+        } else {
+            setPlayWhenReady(true)
+            presenter.onPlayClicked()
+        }
     }
 
     override fun onPrevious() {
@@ -641,9 +705,12 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             binding.controls.setTitle(item.getTitleFull() ?: item.getTitle())
             if (watchAdapter.video?.videoId != item.videoId) {
                 binding.watchList.scrollToPosition(0)
+                channelIconUrl = null
             }
+            setShortsMode(item.isShorts)
         }
         watchAdapter.setVideo(item)
+        updateShortsOverlay()
         mediaSessionConnector?.invalidateMediaSessionMetadata()
     }
 
@@ -789,7 +856,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             return
         }
 
-        binding.controls.showControls(show)
+        binding.controls.showControls(show && !isShortsMode)
 
         // Throttle: called very often by the controllers
         if (isControlsShownPreviously == show) {
@@ -818,12 +885,18 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         when (buttonId) {
             CommonR.id.lb_control_closed_captioning ->
                 binding.controls.setSubtitlesEnabled(buttonState == PlayerUI.BUTTON_ON)
-            CommonR.id.action_thumbs_up, CommonR.id.action_thumbs_down, CommonR.id.action_subscribe ->
+            CommonR.id.action_thumbs_up, CommonR.id.action_thumbs_down, CommonR.id.action_subscribe -> {
                 watchAdapter.refreshHeader()
+                updateShortsOverlay()
+            }
         }
     }
 
-    override fun setChannelIcon(iconUrl: String?) = watchAdapter.setChannelIcon(iconUrl)
+    override fun setChannelIcon(iconUrl: String?) {
+        channelIconUrl = iconUrl
+        watchAdapter.setChannelIcon(iconUrl)
+        binding.shorts.shortsAvatar.loadAvatar(iconUrl)
+    }
 
     override fun setSeekPreviewTitle(title: String?) = Unit
 
