@@ -189,6 +189,12 @@ Kanalseite weiterleben kann:
   bisher für die geöffnete Watch-Seite.
 - `AppDialogActivity` ist `singleInstance`, damit Menüs über beiden Tasks erscheinen. Ihr Start ist
   ohne Fensteranimation (`MobileApplication.startActivity`), das Sheet fährt selbst hoch.
+- Jeder Wechsel zwischen den Tasks würde vom System wie das Öffnen oder Verlassen einer anderen App
+  animiert; eigene Animationen ignoriert Android dafür. Deshalb laufen alle Starts in den Player-Task
+  (`MobileApplication`) und aus ihm heraus (`PlaybackActivity.startActivity`) mit
+  `FLAG_ACTIVITY_NO_ANIMATION`. Das Player-Theme hat kein Startfenster (`windowDisablePreview`), der
+  vorige Screen bleibt also stehen, bis die Watch-Seite gezeichnet ist. Beim Minimieren fährt der
+  Mini-Player von unten ein.
 
 ### Tablets
 

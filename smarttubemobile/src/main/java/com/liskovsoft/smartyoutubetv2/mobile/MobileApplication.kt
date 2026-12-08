@@ -68,19 +68,24 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
 
     /**
      * The shared ViewManager starts all screens through the application context.
-     * The bottom sheet dialog lives in its own task: without this flag the system slides the whole
-     * window (scrim included) in like a new app. The sheet animates itself instead.
+     *
+     * The bottom sheet dialog and the watch page live in their own tasks: the system would animate every
+     * switch to or from them like opening another app (custom animations are ignored for task switches).
+     * These starts run without a system animation, the sheet and the watch page animate themselves.
      */
     override fun startActivity(intent: Intent) {
-        super.startActivity(withoutDialogAnimation(intent))
+        super.startActivity(withoutTaskAnimation(intent))
     }
 
     override fun startActivity(intent: Intent, options: Bundle?) {
-        super.startActivity(withoutDialogAnimation(intent), options)
+        super.startActivity(withoutTaskAnimation(intent), options)
     }
 
-    private fun withoutDialogAnimation(intent: Intent): Intent {
-        if (intent.component?.className == AppDialogActivity::class.java.name) {
+    private fun withoutTaskAnimation(intent: Intent): Intent {
+        val target = intent.component?.className
+        if (target == AppDialogActivity::class.java.name ||
+            target == PlaybackActivity::class.java.name ||
+            PlaybackActivity.isInForeground) { // e.g. a channel opened from the watch page
             intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
         }
         return intent

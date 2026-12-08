@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.playback
 
 import android.app.PictureInPictureParams
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Build
@@ -228,10 +229,12 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
         blockEngine(false) // reset background mode
         handler.post(progressUpdater)
+        isInForeground = true
     }
 
     override fun onPause() {
         super.onPause()
+        isInForeground = false
         presenter.onViewPaused()
 
         if (Build.VERSION.SDK_INT <= 23) {
@@ -1148,7 +1151,28 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     // endregion
 
+    // region Transitions
+
+    /**
+     * The watch page lives in its own task. Android animates every switch between tasks like opening or
+     * leaving another app (and ignores custom animations for it), so the switches run without a system
+     * animation. The theme has no starting window: the previous screen stays until the watch page is drawn.
+     * On minimize the mini player of the other screens slides in. The starts into the player task are
+     * handled in MobileApplication.
+     */
+    override fun startActivity(intent: Intent, options: Bundle?) {
+        // Every screen started from here (parent view on minimize/close, channel...) is in the other task
+        intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        super.startActivity(intent, options)
+    }
+
+    // endregion
+
     companion object {
+        /** The watch page is the visible screen (starts from here leave the player task) */
+        var isInForeground = false
+            private set
+
         private const val SELECTED_VIDEO_ID = "SelectedVideoId"
         private const val PROGRESS_UPDATE_MS = 500L
         /** Width of the player column of the two column layout (tablets) */

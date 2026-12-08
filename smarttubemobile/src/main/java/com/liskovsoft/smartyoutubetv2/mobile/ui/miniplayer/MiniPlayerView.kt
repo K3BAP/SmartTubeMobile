@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.SurfaceView
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -104,7 +105,11 @@ class MiniPlayerView @JvmOverloads constructor(
 
     override fun onMiniPlayerChanged() {
         val host = MiniPlayer.host
+        val wasShown = visibility == View.VISIBLE
         visible(host != null)
+        if (host != null && !wasShown && isWindowVisible) {
+            animateIn() // the watch page was minimized
+        }
 
         if (host == null || !isWindowVisible) {
             detachPlayer()
@@ -137,6 +142,19 @@ class MiniPlayerView @JvmOverloads constructor(
         post(updater)
     }
 
+    /** The watch page switched to this screen without a system animation: the bar slides in instead */
+    private fun animateIn() {
+        animate().cancel()
+        alpha = 0f
+        translationY = resources.displayMetrics.density * ENTER_OFFSET_DP
+        animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(ENTER_DURATION_MS)
+            .setInterpolator(DecelerateInterpolator(2f))
+            .start()
+    }
+
     private fun detachPlayer() {
         val player = attachedPlayer ?: return
         player.removeVideoListener(videoListener)
@@ -153,5 +171,7 @@ class MiniPlayerView @JvmOverloads constructor(
 
     companion object {
         private const val UPDATE_MS = 500L
+        private const val ENTER_OFFSET_DP = 64f
+        private const val ENTER_DURATION_MS = 220L
     }
 }

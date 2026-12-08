@@ -107,6 +107,8 @@
 
     <!-- Watch page: black status bar above the player (like the YouTube app) -->
     <style name="Theme.SmartTubeMobile.Player">
+        <!-- No blank starting window of the new task: the previous screen stays until the watch page is drawn -->
+        <item name="android:windowDisablePreview">true</item>
         <item name="android:statusBarColor">#000000</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
