@@ -24,6 +24,7 @@
     <string name="player_settings">Qualität und Einstellungen</string>
     <string name="player_previous">Vorheriges Video</string>
     <string name="player_next">Nächstes Video</string>
+    <string name="playback_notification_channel">Wiedergabe</string>
     <string name="player_play_pause">Abspielen oder pausieren</string>
     <string name="player_fullscreen">Vollbild</string>
     <string name="seek_seconds">%d Sekunden</string>

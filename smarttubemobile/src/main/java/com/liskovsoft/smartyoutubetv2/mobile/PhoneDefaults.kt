@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.mobile
 import android.content.Context
 import com.liskovsoft.appupdatechecker2.AppUpdateChecker
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
@@ -35,6 +36,13 @@ object PhoneDefaults {
         if (updateChecker.isUpdateCheckEnabled) {
             updateChecker.setUpdateCheckEnabled(false)
         }
+        // BACK minimizes into the mini player: the background playback (picture-in-picture, only audio)
+        // starts with HOME only. The BACK variants are hidden in the settings (TvOnlySettings).
+        val general = GeneralData.instance(context)
+        if (general.backgroundPlaybackShortcut != GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME) {
+            general.backgroundPlaybackShortcut = GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
+        }
+
         val mainUi = MainUIData.instance(context)
         if (mainUi.isMenuItemEnabled(MainUIData.MENU_ITEM_UPDATE_CHECK)) {
             mainUi.setMenuItemDisabled(MainUIData.MENU_ITEM_UPDATE_CHECK)

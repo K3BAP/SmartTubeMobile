@@ -30,6 +30,7 @@
     <string name="player_previous">Previous video</string>
     <string name="player_next">Next video</string>
     <string name="player_play_pause">Play or pause</string>
+    <string name="playback_notification_channel">Playback</string>
     <string name="player_fullscreen">Fullscreen</string>
     <string name="seek_seconds">%d seconds</string>
 

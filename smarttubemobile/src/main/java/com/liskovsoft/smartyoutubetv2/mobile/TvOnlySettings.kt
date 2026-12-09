@@ -103,7 +103,15 @@ object TvOnlySettings {
         }
 
         fun IntArray.toTitles() = mapTo(HashSet()) { context.getString(it) }
-        return Triple(SECTIONS.toTitles(), CATEGORIES.toTitles(), OPTIONS.toTitles()).also {
+        val options = OPTIONS.toTitles()
+        // Background playback "by pressing BACK": on the phone BACK minimizes into the mini player,
+        // the background playback starts with HOME (see PhoneDefaults)
+        for (mode in intArrayOf(CommonR.string.option_background_playback_pip, CommonR.string.option_background_playback_only_audio)) {
+            for (key in intArrayOf(CommonR.string.pressing_home_back, CommonR.string.pressing_back)) {
+                options.add(String.format("%s (%s)", context.getString(mode), context.getString(key)))
+            }
+        }
+        return Triple(SECTIONS.toTitles(), CATEGORIES.toTitles(), options).also {
             titles = it
             cacheKey = key
         }

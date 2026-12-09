@@ -4,6 +4,7 @@ import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -21,6 +22,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -240,6 +242,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         blockEngine(false) // reset background mode
         handler.post(progressUpdater)
         isInForeground = true
+        updatePipParams() // the background mode could have been changed in the settings
     }
 
     override fun onPause() {
@@ -293,13 +296,15 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
 
-        if (isFinishing || viewManager.isNewViewPending) {
+        // Minimized (the mini player plays on the other screens) or closing: not a background playback
+        if (isFinishing || isMiniMode || isClosing || viewManager.isNewViewPending) {
             return
         }
 
         when (PlayerData.instance(this).backgroundMode) {
             PlayerConstants.BACKGROUND_MODE_PIP -> {
-                if (enterPip()) {
+                // Android 12+ enters picture-in-picture by itself (auto enter, smooth with the home gesture)
+                if (isAutoEnterPip || enterPip()) {
                     blockEngine(true)
                     viewManager.blockTop(this)
                 }
@@ -444,6 +449,18 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         ): Boolean = false
     }
 
+    /** Media notification (and the service that keeps the playback alive in the background) */
+    private fun updateNotification() {
+        val currentPlayer = player ?: return
+        val session = mediaSession
+        val item = video
+        val state = currentPlayer.playbackState
+        if (session == null || item == null || state == Player.STATE_IDLE || !session.isActive) {
+            return
+        }
+        PlaybackNotification.show(this, session.sessionToken, item, currentPlayer.playWhenReady && state != Player.STATE_ENDED)
+    }
+
     private fun maybeReleasePlayer() {
         if (isEngineBlocked) {
             return
@@ -456,6 +473,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
         presenter.onEngineReleased()
 
+        PlaybackNotification.hide(this)
         mediaSessionConnector?.setPlayer(null)
         mediaSessionConnector?.setMediaMetadataProvider(null)
         mediaSessionConnector?.setQueueNavigator(null)
@@ -482,6 +500,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             if (width > 0 && height > 0) {
                 videoAspectRatio = width * pixelWidthHeightRatio / height
                 applyAspectRatio()
+                updatePipParams()
             }
         }
 
@@ -500,6 +519,9 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             } else {
                 binding.controls.setPlaying(playWhenReady)
             }
+
+            updateNotification()
+            updatePipParams()
 
             val keepScreenOn = playWhenReady && playbackState != Player.STATE_ENDED && playbackState != Player.STATE_IDLE
             if (keepScreenOn) {
@@ -635,14 +657,52 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         }
 
         return try {
-            val ratio = videoAspectRatio.coerceIn(0.42f, 2.38f) // allowed by the system: 1/2.39 .. 2.39
-            val params = PictureInPictureParams.Builder()
-                .setAspectRatio(Rational((ratio * 1000).toInt(), 1000))
-                .build()
-            enterPictureInPictureMode(params)
+            enterPictureInPictureMode(pipParams(autoEnter = false))
         } catch (e: Exception) {
             false
         }
+    }
+
+    /** Picture-in-picture would be entered by Android itself when the user leaves the app (Android 12+) */
+    private var isAutoEnterPip = false
+
+    /**
+     * Android 12+: picture-in-picture starts by itself when the user leaves the watch page to the home screen
+     * (the system animates the video into the window). Only while the watch page is shown and plays.
+     */
+    private fun updatePipParams() {
+        if (Build.VERSION.SDK_INT < 31 || !Helpers.isPictureInPictureSupported(this)) {
+            return
+        }
+
+        val currentPlayer = player
+        val autoEnter = PlayerData.instance(this).backgroundMode == PlayerConstants.BACKGROUND_MODE_PIP &&
+                isInForeground && !isMiniMode && !isClosing && !isShortsMode &&
+                currentPlayer != null && currentPlayer.playWhenReady && currentPlayer.playbackState != Player.STATE_ENDED
+        isAutoEnterPip = autoEnter
+        try {
+            setPictureInPictureParams(pipParams(autoEnter))
+        } catch (e: Exception) {
+            isAutoEnterPip = false
+        }
+    }
+
+    @RequiresApi(26)
+    private fun pipParams(autoEnter: Boolean): PictureInPictureParams {
+        val ratio = videoAspectRatio.coerceIn(0.42f, 2.38f) // allowed by the system: 1/2.39 .. 2.39
+        val builder = PictureInPictureParams.Builder()
+            .setAspectRatio(Rational((ratio * 1000).toInt(), 1000))
+
+        // The video moves from its place into the window
+        val bounds = Rect()
+        if (binding.surface.getGlobalVisibleRect(bounds)) {
+            builder.setSourceRectHint(bounds)
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            builder.setAutoEnterEnabled(autoEnter)
+            builder.setSeamlessResizeEnabled(false) // video: crossfade instead of stretching the old frame
+        }
+        return builder.build()
     }
 
     // endregion
@@ -661,6 +721,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             return
         }
         isMiniMode = true
+        updatePipParams()
         showOverlay(false)
         // The page slides down over the previous screen, then the mini player comes in
         PageTransition.playExit(this, binding.root) {
@@ -930,6 +991,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         detailsAdapter.setVideo(item)
         updateShortsOverlay()
         mediaSessionConnector?.invalidateMediaSessionMetadata()
+        updateNotification()
         if (isMiniMode) {
             MiniPlayer.notifyChanged()
         }
@@ -1189,8 +1251,9 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
      * handled in MobileApplication.
      */
     override fun startActivity(intent: Intent, options: Bundle?) {
-        // Every screen started from here (parent view on minimize/close, channel...) is in the other task
-        intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        // Every screen started from here (parent view on minimize/close, channel...) is in the other task.
+        // NO_USER_ACTION: not the user leaving the app (onUserLeaveHint, picture-in-picture/background playback).
+        intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
         super.startActivity(intent, options)
     }
 

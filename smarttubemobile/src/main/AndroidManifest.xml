@@ -97,6 +97,12 @@
             android:resizeableActivity="true"
             android:theme="@style/Theme.SmartTubeMobile.Player"/>
 
+        <!-- Media notification of the player, keeps the playback alive in the background -->
+        <service
+            android:name=".ui.playback.PlaybackNotification$MediaPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"/>
+
         <activity
             android:name=".ui.search.SearchActivity"
             android:launchMode="singleTask"

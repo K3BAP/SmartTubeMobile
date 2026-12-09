@@ -186,7 +186,15 @@ Kanalseite weiterleben kann:
   `MiniPlayerView` hängt ihre eigene Surface an den laufenden ExoPlayer.
 - Schließen im Mini-Player beendet die Wiedergabe. Verlässt man die App mit Zurück, endet sie ebenfalls.
 - Home pausiert den Mini-Player (Hintergrundmodus „Standard“). Bild-in-Bild und Nur-Ton gelten wie
-  bisher für die geöffnete Watch-Seite.
+  bisher für die geöffnete Watch-Seite und starten nur mit Home: Zurück minimiert immer in den
+  Mini-Player, die „Zurück“-Varianten der Hintergrund-Wiedergabe sind ausgeblendet (`TvOnlySettings`,
+  `PhoneDefaults`). Eigene Starts aus dem Player tragen `FLAG_ACTIVITY_NO_USER_ACTION`, damit
+  `onUserLeaveHint` nur beim echten Verlassen der App kommt. Ab Android 12 startet Bild-in-Bild per
+  Auto-Enter (flüssig mit der Home-Geste).
+- Medien-Benachrichtigung (`PlaybackNotification`): Titel, Thumbnail, Zurück/Play-Pause/Weiter, daraus
+  auch die Mediensteuerung in den Schnelleinstellungen und auf dem Sperrbildschirm. Sie gehört zu einem
+  Vordergrunddienst (`mediaPlayback`), solange der Player lebt, damit Android die Wiedergabe im
+  Hintergrund nicht beendet. Aus mit der Player-Option „Wiedergabe-Benachrichtigungen deaktivieren“.
 - `AppDialogActivity` ist `singleInstance`, damit Menüs über beiden Tasks erscheinen. Ihr Start ist
   ohne Fensteranimation (`MobileApplication.startActivity`), das Sheet fährt selbst hoch.
 - Jeder Wechsel zwischen den Tasks würde vom System wie das Öffnen oder Verlassen einer anderen App
