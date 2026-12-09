@@ -80,6 +80,12 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
     }
 
     override fun startActivity(intent: Intent, options: Bundle?) {
+        // A channel (or search) opened from the watch page: the video continues in the mini player
+        if (intent.component?.className in screensWithMiniPlayer &&
+            PlaybackActivity.minimizeAndOpen { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION), options) }) {
+            return
+        }
+
         withoutTaskAnimation(intent)
 
         // Opening the watch page: capture the current screen first, the page slides up over it (PageTransition)
@@ -90,6 +96,13 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
             startActivityNow(intent, options)
         }
     }
+
+    /** Screens with a mini player that can be opened from the watch page */
+    private val screensWithMiniPlayer = setOf(
+        ChannelActivity::class.java.name,
+        ChannelUploadsActivity::class.java.name,
+        SearchActivity::class.java.name
+    )
 
     private fun startActivityNow(intent: Intent, options: Bundle?) {
         super.startActivity(intent, options)

@@ -41,6 +41,7 @@ class PlayerControlsView @JvmOverloads constructor(
         fun onCollapse()
         fun onSettings()
         fun onBackgroundPlayback()
+        fun onChapters()
         fun onSubtitles()
         fun onSubtitlesLong()
         /** Any interaction with visible controls (restarts the auto hide timer) */
@@ -64,6 +65,10 @@ class PlayerControlsView @JvmOverloads constructor(
     private val fullscreen: ImageButton
     private val subtitles: ImageButton
     private val backgroundButton: ImageButton
+    private val chapterPill: View
+    private val chapterTitle: TextView
+    private var chapters: List<Chapter> = emptyList()
+    private var chapterIndex = -1
     private val timeBar: DefaultTimeBar
     private val seekBack: TextView
     private val seekForward: TextView
@@ -166,6 +171,9 @@ class PlayerControlsView @JvmOverloads constructor(
         findViewById<View>(R.id.settings_button).setOnClickListener { callbacks?.onSettings() }
         backgroundButton = findViewById(R.id.background_button)
         backgroundButton.setOnClickListener { callbacks?.onBackgroundPlayback() }
+        chapterPill = findViewById(R.id.chapter_pill)
+        chapterTitle = findViewById(R.id.chapter_title)
+        chapterPill.setOnClickListener { callbacks?.onChapters() }
         subtitles.setOnClickListener { callbacks?.onSubtitles(); callbacks?.onInteraction() }
         subtitles.setOnLongClickListener { callbacks?.onSubtitlesLong(); true }
 
@@ -270,6 +278,30 @@ class PlayerControlsView @JvmOverloads constructor(
     private fun updateTime(positionMs: Long) {
         val hasDuration = durationMs != C.TIME_UNSET && durationMs > 0
         time.text = if (hasDuration) "${formatTime(positionMs)} / ${formatTime(durationMs)}" else formatTime(positionMs)
+        updateChapter(positionMs)
+    }
+
+    /** Chapters of the video (empty: no chapter pill) */
+    fun setChapters(chapters: List<Chapter>) {
+        this.chapters = chapters
+        chapterIndex = -1
+        chapterPill.visible(chapters.isNotEmpty())
+        updateChapter(timeBarPosition)
+    }
+
+    private var timeBarPosition = 0L
+
+    /** The pill shows the chapter at the position (also while scrubbing) */
+    private fun updateChapter(positionMs: Long) {
+        timeBarPosition = positionMs
+        if (chapters.isEmpty()) {
+            return
+        }
+        val index = Chapter.indexAt(chapters, positionMs).coerceAtLeast(0)
+        if (index != chapterIndex) {
+            chapterIndex = index
+            chapterTitle.text = chapters[index].title
+        }
     }
 
     /** -1 left third, 1 right third, 0 center */

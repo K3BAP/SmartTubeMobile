@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.playback
 
+import android.app.Dialog
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -54,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.Restore
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.liskovsoft.smartyoutubetv2.mobile.BackgroundPlayback
+import java.lang.ref.WeakReference
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.PageTransition
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityPlaybackBinding
@@ -226,6 +228,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         if (Build.VERSION.SDK_INT > 23) {
             initializePlayer()
         }
+        visible = WeakReference(this)
         restoreFromMiniPlayer()
         PageTransition.playEnter(this, binding.root, isNewPage) // opened or expanded: slide up over the previous screen
         isNewPage = false
@@ -260,6 +263,9 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     override fun onStop() {
         super.onStop()
+        if (visible?.get() === this) {
+            visible = null
+        }
         if (Build.VERSION.SDK_INT > 23) {
             maybeReleasePlayer()
         }
@@ -718,7 +724,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
      * Shows the previous screen and keeps the player running (same mechanism as the background playback
      * of the TV app: the engine is blocked, so it isn't released when the activity is stopped).
      */
-    private fun minimize() {
+    private fun minimize(openNext: (() -> Unit)? = null) {
         if (isMiniMode) {
             return
         }
@@ -729,8 +735,27 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         PageTransition.playExit(this, binding.root) {
             blockEngine(true)
             MiniPlayer.show(this)
-            viewManager.startParentView(this) // the player activity lives in its own task and stays alive
+            if (openNext != null) {
+                openNext() // the watch page stays in the view stack: back on that screen returns to it
+            } else {
+                viewManager.startParentView(this) // the player activity lives in its own task and stays alive
+            }
         }
+    }
+
+    /**
+     * Another screen (channel, search) is opened from the watch page: the player continues in the mini
+     * player of that screen instead of being stopped (YouTube app behaviour).
+     */
+    private fun minimizeAndOpen(open: () -> Unit): Boolean {
+        if (isMiniMode || isClosing || isFinishing || !canMinimize()) {
+            return false
+        }
+        if (isFullscreen()) {
+            setFullscreen(false)
+        }
+        minimize(open)
+        return true
     }
 
     private fun restoreFromMiniPlayer() {
@@ -1119,11 +1144,17 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
     override fun updateSuggestions(group: VideoGroup?) {
         if (group == null) return
         watchAdapter.update(group)
+        if (group.isChapters) {
+            setChapters(Chapter.from(group.videos.orEmpty()))
+        }
     }
 
     override fun removeSuggestions(group: VideoGroup?) {
         if (group == null) return
         watchAdapter.remove(group)
+        if (group.isChapters) {
+            setChapters(emptyList())
+        }
     }
 
     override fun getSuggestionsIndex(group: VideoGroup?): Int = if (group == null) -1 else watchAdapter.indexOf(group)
@@ -1141,7 +1172,35 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     override fun isSuggestionsEmpty(): Boolean = watchAdapter.isEmpty
 
-    override fun clearSuggestions() = watchAdapter.clear()
+    override fun clearSuggestions() {
+        watchAdapter.clear()
+        setChapters(emptyList())
+    }
+
+    // Chapters (pill in the controls, chapter list)
+
+    private var chapters: List<Chapter> = emptyList()
+    private var chapterSheet: Dialog? = null
+
+    private fun setChapters(chapters: List<Chapter>) {
+        this.chapters = chapters
+        binding.controls.setChapters(if (video?.isLive == true) emptyList() else chapters)
+        if (chapters.isEmpty()) {
+            chapterSheet?.dismiss()
+        }
+    }
+
+    /** The chapter pill of the controls: chapter list, a tap jumps to the chapter */
+    override fun onChapters() {
+        if (chapters.isEmpty()) {
+            return
+        }
+        chapterSheet?.dismiss()
+        chapterSheet = ChapterSheet.show(this, chapters, exoController.positionMs) { chapter ->
+            setPositionMs(chapter.startMs)
+            updateProgress()
+        }.apply { setOnDismissListener { if (chapterSheet === this) chapterSheet = null } }
+    }
 
     override fun showOverlay(show: Boolean) {
         if (show && isInPIPMode) {
@@ -1272,6 +1331,15 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         /** The watch page is the visible screen (starts from here leave the player task) */
         var isInForeground = false
             private set
+
+        /** Started (also under a dialog) */
+        private var visible: WeakReference<PlaybackActivity>? = null
+
+        /**
+         * Opens a screen over the visible watch page: the player is minimized first, [open] starts the screen.
+         * @return false: no watch page to minimize, start the screen directly
+         */
+        fun minimizeAndOpen(open: () -> Unit): Boolean = visible?.get()?.minimizeAndOpen(open) ?: false
 
         private const val SELECTED_VIDEO_ID = "SelectedVideoId"
         private const val PROGRESS_UPDATE_MS = 500L

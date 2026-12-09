@@ -188,6 +188,12 @@ Kanalseite weiterleben kann:
 - Zurück, Wischen nach unten oder der Pfeil oben links minimieren die Watch-Seite. Die Wiedergabe
   läuft weiter (derselbe Mechanismus wie die Hintergrundwiedergabe der TV-App, `blockEngine`), die
   `MiniPlayerView` hängt ihre eigene Surface an den laufenden ExoPlayer.
+- Öffnet man von der Watch-Seite einen Kanal oder die Suche, minimiert sie sich zuerst in den Mini-Player
+  dieses Screens (`MobileApplication.startActivity` → `PlaybackActivity.minimizeAndOpen`). Sie bleibt im
+  View-Stack: Zurück auf dem Kanal öffnet sie wieder (wie in der YouTube-App).
+- Kapitel: Die Kapitel-Vorschläge des `SuggestionsController` liefern auch die Pille unten links in der
+  Steuerung (aktuelles Kapitel, auch beim Spulen). Ein Tipp öffnet `ChapterSheet` mit allen Kapiteln
+  und Startzeiten, das aktuelle hervorgehoben; ein Tipp springt hin.
 - Schließen im Mini-Player beendet die Wiedergabe. Verlässt man die App mit Zurück, endet sie ebenfalls.
 - Home pausiert den Mini-Player (Hintergrundmodus „Standard“). Bild-in-Bild und Nur-Ton gelten wie
   bisher für die geöffnete Watch-Seite und starten nur mit Home: Zurück minimiert immer in den
