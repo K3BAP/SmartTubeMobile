@@ -16,6 +16,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.PageTransition
 import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.BrowseActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.channel.ChannelActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.channel.ChannelUploadsActivity
@@ -74,11 +76,23 @@ class MobileApplication : MultiDexApplication(), Configuration.Provider {
      * These starts run without a system animation, the sheet and the watch page animate themselves.
      */
     override fun startActivity(intent: Intent) {
-        super.startActivity(withoutTaskAnimation(intent))
+        startActivity(intent, null)
     }
 
     override fun startActivity(intent: Intent, options: Bundle?) {
-        super.startActivity(withoutTaskAnimation(intent), options)
+        withoutTaskAnimation(intent)
+
+        // Opening the watch page: capture the current screen first, the page slides up over it (PageTransition)
+        val below = MobileActivity.screenBelowWatchPage
+        if (intent.component?.className == PlaybackActivity::class.java.name && below != null && PageTransition.isEnabled()) {
+            PageTransition.captureBelow(below) { startActivityNow(intent, options) }
+        } else {
+            startActivityNow(intent, options)
+        }
+    }
+
+    private fun startActivityNow(intent: Intent, options: Bundle?) {
+        super.startActivity(intent, options)
     }
 
     private fun withoutTaskAnimation(intent: Intent): Intent {

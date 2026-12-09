@@ -1,0 +1,29 @@
+# Baseline profile: Android compiles these classes ahead of time instead of interpreting/JIT-compiling them
+# during the first runs (start, scrolling, player). Installed by androidx.profileinstaller, also for APKs
+# from the GitHub releases. Broad rules: the phone UI, the shared core and the libraries on the hot paths.
+HSPLcom/liskovsoft/smartyoutubetv2/mobile/**->**(**)**
+Lcom/liskovsoft/smartyoutubetv2/mobile/**;
+HSPLcom/liskovsoft/smartyoutubetv2/common/**->**(**)**
+Lcom/liskovsoft/smartyoutubetv2/common/**;
+HSPLcom/liskovsoft/youtubeapi/**->**(**)**
+Lcom/liskovsoft/youtubeapi/**;
+HSPLcom/liskovsoft/sharedutils/**->**(**)**
+Lcom/liskovsoft/sharedutils/**;
+HSPLcom/google/android/exoplayer2/**->**(**)**
+Lcom/google/android/exoplayer2/**;
+HSPLandroidx/recyclerview/**->**(**)**
+Landroidx/recyclerview/**;
+HSPLcom/bumptech/glide/**->**(**)**
+Lcom/bumptech/glide/**;
+HSPLcom/google/android/material/**->**(**)**
+Lcom/google/android/material/**;
+HSPLandroidx/appcompat/**->**(**)**
+Landroidx/appcompat/**;
+HSPLandroidx/core/**->**(**)**
+Landroidx/core/**;
+HSPLkotlin/**->**(**)**
+Lkotlin/**;
+HSPLio/reactivex/**->**(**)**
+Lio/reactivex/**;
+HSPLokhttp3/**->**(**)**
+Lokhttp3/**;

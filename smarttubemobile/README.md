@@ -192,9 +192,25 @@ Kanalseite weiterleben kann:
 - Jeder Wechsel zwischen den Tasks würde vom System wie das Öffnen oder Verlassen einer anderen App
   animiert; eigene Animationen ignoriert Android dafür. Deshalb laufen alle Starts in den Player-Task
   (`MobileApplication`) und aus ihm heraus (`PlaybackActivity.startActivity`) mit
-  `FLAG_ACTIVITY_NO_ANIMATION`. Das Player-Theme hat kein Startfenster (`windowDisablePreview`), der
-  vorige Screen bleibt also stehen, bis die Watch-Seite gezeichnet ist. Beim Minimieren fährt der
-  Mini-Player von unten ein.
+  `FLAG_ACTIVITY_NO_ANIMATION`. Das Player-Theme hat kein Startfenster (`windowDisablePreview`).
+- Die Übergänge wie in der YouTube-App spielt die Watch-Seite in ihrem eigenen Fenster
+  (`PageTransition`, ab Android 8, aus bei abgeschalteten Systemanimationen): Vor dem Öffnen wird der
+  aktuelle Screen per `PixelCopy` aufgenommen, die Watch-Seite zeigt ihn als Fensterhintergrund und
+  fährt darüber hoch. Beim Minimieren und Schließen fährt sie über demselben Bild wieder nach unten,
+  erst dann wird auf den echten Screen umgeschaltet (sieht gleich aus). Danach fährt der Mini-Player ein.
+  Auf Low-RAM-Geräten ist die Aufnahme halb so groß.
+
+### Performance
+
+- `DeviceClass.isLowEnd`: Low-RAM-Geräte (Android Go), bis 3 GB RAM oder älter als Android 8.
+- Standardqualität (`PhoneDefaults`, einmalig und nur, solange keine Qualität gewählt wurde): Die TV-App
+  nimmt das Beste, was der Decoder kann, oft 4K 60fps. Auf dem Handy höchstens 1080p (VP9 60fps),
+  Low-End-Geräte 720p H.264.
+- Thumbnails auf Low-End-Geräten in RGB_565 (halber Speicher) und ohne Überblendung.
+- Baseline-Profil (`src/main/baseline-prof.txt`, installiert von `androidx.profileinstaller`): Android
+  kompiliert UI, Kern, ExoPlayer, Glide usw. vorab, statt sie bei den ersten Starts zu interpretieren.
+  Bei per APK installierten Apps passiert das bei der nächsten Hintergrundoptimierung (Gerät im
+  Leerlauf und am Laden); sofort mit `adb shell cmd package compile -m speed-profile -f app.smarttube.mobile`.
 
 ### Tablets
 

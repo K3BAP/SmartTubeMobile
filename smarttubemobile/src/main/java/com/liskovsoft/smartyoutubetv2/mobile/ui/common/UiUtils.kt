@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.RequestManager
+import com.bumptech.glide.load.DecodeFormat
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
@@ -70,11 +71,21 @@ fun ImageView.loadThumbnail(url: String?) {
     }
 
     val glide = glide() ?: return
-    glide
+    val request = glide
         .load(url)
         .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-        .transition(DrawableTransitionOptions.withCrossFade(150))
-        .into(this)
+
+    if (DeviceClass.isLowEnd(context)) {
+        // Half the memory per thumbnail (no alpha needed) and no cross fade (two layers per card while scrolling)
+        request
+            .format(DecodeFormat.PREFER_RGB_565)
+            .dontAnimate()
+            .into(this)
+    } else {
+        request
+            .transition(DrawableTransitionOptions.withCrossFade(150))
+            .into(this)
+    }
 }
 
 fun ImageView.loadAvatar(url: String?) {

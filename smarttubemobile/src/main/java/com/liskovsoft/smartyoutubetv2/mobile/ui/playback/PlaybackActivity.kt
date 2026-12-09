@@ -53,6 +53,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.Restore
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.liskovsoft.smartyoutubetv2.mobile.R
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.PageTransition
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityPlaybackBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
 import com.liskovsoft.smartyoutubetv2.mobile.ui.common.dp
@@ -136,6 +137,14 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         override fun setVideo(video: Video?) = Unit
     }
 
+    override val isBelowWatchPage: Boolean = false
+
+    /** First start after onCreate (see [PageTransition.playEnter]) */
+    private var isNewPage = true
+
+    /** The page slides down before it's closed (see [PageTransition]) */
+    private var isClosing = false
+
     override val themeResId: Int
         get() = R.style.Theme_SmartTubeMobile_Player
 
@@ -216,6 +225,8 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             initializePlayer()
         }
         restoreFromMiniPlayer()
+        PageTransition.playEnter(this, binding.root, isNewPage) // opened or expanded: slide up over the previous screen
+        isNewPage = false
     }
 
     override fun onResume() {
@@ -252,6 +263,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     override fun onDestroy() {
         super.onDestroy()
+        PageTransition.release()
         if (MiniPlayer.host === this) {
             MiniPlayer.hide()
         }
@@ -317,6 +329,20 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
             return
         }
 
+        // Closed while visible: the page slides down over the previous screen
+        if (isInForeground && !isInPIPMode && viewManager.hasParentView(this) && PageTransition.isEnabled()) {
+            if (!isClosing) {
+                isClosing = true
+                PageTransition.playExit(this, binding.root) { finishNow() }
+            }
+            return
+        }
+
+        finishNow()
+    }
+
+    private fun finishNow() {
+        isClosing = false
         super.finish()
     }
 
@@ -637,9 +663,12 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         }
         isMiniMode = true
         showOverlay(false)
-        blockEngine(true)
-        MiniPlayer.show(this)
-        viewManager.startParentView(this) // the player activity lives in its own task and stays alive
+        // The page slides down over the previous screen, then the mini player comes in
+        PageTransition.playExit(this, binding.root) {
+            blockEngine(true)
+            MiniPlayer.show(this)
+            viewManager.startParentView(this) // the player activity lives in its own task and stays alive
+        }
     }
 
     private fun restoreFromMiniPlayer() {

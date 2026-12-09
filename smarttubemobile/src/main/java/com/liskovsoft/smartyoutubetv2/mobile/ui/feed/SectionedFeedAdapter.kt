@@ -235,6 +235,8 @@ open class SectionedFeedAdapter(protected val callbacks: FeedCallbacks) : Recycl
         private var section: Section? = null
 
         init {
+            // Cards of the next row are prepared with the row while scrolling down (nested lists)
+            layoutManager.initialPrefetchItemCount = 3
             list.layoutManager = layoutManager
             list.setRecycledViewPool(sharedPool)
             list.addOnScrollListener(ScrollEndListener(threshold = 4) {

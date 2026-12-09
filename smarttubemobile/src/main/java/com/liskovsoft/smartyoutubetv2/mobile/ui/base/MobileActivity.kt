@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.base
 
 import android.os.Bundle
+import java.lang.ref.WeakReference
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
@@ -31,6 +32,10 @@ abstract class MobileActivity : MotherActivity() {
      * Splash and dialogs are not part of it, same as on TV.
      */
     protected open val isPartOfViewStack: Boolean = true
+
+    /** Screens the watch page can be opened over: they are captured for its transition (see [PageTransition]) */
+    protected open val isBelowWatchPage: Boolean
+        get() = isPartOfViewStack
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +73,9 @@ abstract class MobileActivity : MotherActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (isBelowWatchPage) {
+            visible = WeakReference(this)
+        }
         if (isPartOfViewStack) {
             if (shouldReturnToPlayer()) {
                 viewManager.startView(PlaybackView::class.java)
@@ -94,6 +102,13 @@ abstract class MobileActivity : MotherActivity() {
     override fun onStart() {
         super.onStart()
         startedActivities++
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (visible?.get() === this) {
+            visible = null
+        }
     }
 
     override fun onStop() {
@@ -142,6 +157,12 @@ abstract class MobileActivity : MotherActivity() {
     }
 
     companion object {
+        private var visible: WeakReference<MobileActivity>? = null
+
+        /** The screen in front, if the watch page can be opened over it */
+        val screenBelowWatchPage: MobileActivity?
+            get() = visible?.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
+
         /** Started activities of the app. The next activity is started before the previous one is stopped. */
         private var startedActivities = 0
     }

@@ -102,6 +102,8 @@ class ShelvesAdapter(private val callbacks: FeedCallbacks) : RecyclerView.Adapte
         private var shelf: Shelf? = null
 
         init {
+            // Cards of the next row are prepared with the row while scrolling down (nested lists)
+            layoutManager.initialPrefetchItemCount = 3
             list.layoutManager = layoutManager
             list.setRecycledViewPool(sharedPool)
             list.addOnScrollListener(ScrollEndListener(threshold = 4) {
