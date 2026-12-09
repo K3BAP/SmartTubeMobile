@@ -12,7 +12,30 @@ on:
   workflow_dispatch:
 
 jobs:
+  # A release commit (tag mobile-v* on it) is built by the release workflow (mobile-release.yml).
+  # Push the tag together with the commit, so this check sees it:
+  #   git push --atomic origin master mobile-v<version>
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.tag.outputs.release }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=false
+          if [ "${GITHUB_EVENT_NAME}" = "push" ] && \
+             git ls-remote --tags "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+               | grep "^${GITHUB_SHA}" | grep -q "refs/tags/mobile-v"; then # annotated tags: the commit is the ^{} line
+            release=true
+            echo "Release commit: built by the release workflow"
+          fi
+          echo "release=${release}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: check
+    if: needs.check.outputs.release != 'true'
     runs-on: ubuntu-latest
     env:
       # Same secrets as the upstream CI.yml: the release APKs are signed when they are set

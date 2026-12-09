@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.mobile.R
+import com.liskovsoft.smartyoutubetv2.mobile.BackgroundPlayback
 import com.liskovsoft.smartyoutubetv2.mobile.TvOnlySettings
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityAppDialogBinding
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity
@@ -161,7 +162,7 @@ class AppDialogActivity : MobileActivity(), AppDialogView {
         isOverlayState = isOverlay
         dialogId = id
 
-        val list = TvOnlySettings.filterCategories(this, categories.orEmpty().filter { it.options != null })
+        val list = BackgroundPlayback.replaceIn(this, TvOnlySettings.filterCategories(this, categories.orEmpty().filter { it.options != null }))
 
         if (isExpandable && list.size == 1) {
             openPage(Page(list[0].title ?: title, list, list[0]))

@@ -25,6 +25,11 @@
     <string name="player_previous">Vorheriges Video</string>
     <string name="player_next">Nächstes Video</string>
     <string name="playback_notification_channel">Wiedergabe</string>
+    <string name="player_background_playback">Hintergrund-Wiedergabe</string>
+    <string name="background_playback_pip">Bild-in-Bild</string>
+    <string name="background_playback_off_desc">Das Video pausiert, wenn du die App verlässt</string>
+    <string name="background_playback_pip_desc">Das Video läuft in einem kleinen Fenster weiter, wenn du die App verlässt</string>
+    <string name="background_playback_audio_desc">Der Ton läuft weiter, wenn du die App verlässt, auch bei gesperrtem Bildschirm</string>
     <string name="player_play_pause">Abspielen oder pausieren</string>
     <string name="player_fullscreen">Vollbild</string>
     <string name="seek_seconds">%d Sekunden</string>

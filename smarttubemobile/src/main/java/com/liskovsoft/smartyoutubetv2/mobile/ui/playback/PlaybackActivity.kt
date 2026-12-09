@@ -53,6 +53,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.liskovsoft.smartyoutubetv2.mobile.BackgroundPlayback
 import com.liskovsoft.smartyoutubetv2.mobile.R
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.PageTransition
 import com.liskovsoft.smartyoutubetv2.mobile.databinding.ActivityPlaybackBinding
@@ -243,6 +244,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         handler.post(progressUpdater)
         isInForeground = true
         updatePipParams() // the background mode could have been changed in the settings
+        binding.controls.setBackgroundMode(BackgroundPlayback.mode(this))
     }
 
     override fun onPause() {
@@ -929,6 +931,13 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
 
     override fun onSettings() {
         presenter.onButtonClicked(CommonR.id.lb_control_high_quality, PlayerUI.BUTTON_OFF)
+    }
+
+    override fun onBackgroundPlayback() {
+        BackgroundPlayback.showDialog(this) {
+            binding.controls.setBackgroundMode(BackgroundPlayback.mode(this))
+            updatePipParams()
+        }
     }
 
     override fun onSubtitles() {

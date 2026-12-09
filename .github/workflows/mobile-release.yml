@@ -2,7 +2,7 @@ name: Release SmartTube Mobile
 
 # Publishes a GitHub release of the phone app when a tag mobile-v<versionName> is pushed, e.g.
 #   git tag -a mobile-v0.2.0 -m "Faster start" -m "New: ..."   (each message line becomes a changelog entry)
-#   git push origin mobile-v0.2.0
+#   git push --atomic origin master mobile-v0.2.0   (with the commit: the CI build skips release commits)
 # The release carries the signed APKs and the update manifest the app checks (smarttubemobile.json).
 # Separate workflow file, so the upstream workflows stay untouched.
 

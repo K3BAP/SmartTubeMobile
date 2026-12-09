@@ -61,6 +61,12 @@
                 android:textSize="16sp"/>
 
             <ImageButton
+                android:id="@+id/background_button"
+                style="@style/Widget.SmartTubeMobile.PlayerButton"
+                android:contentDescription="@string/player_background_playback"
+                android:src="@drawable/ic_player_background_off"/>
+
+            <ImageButton
                 android:id="@+id/subtitles_button"
                 style="@style/Widget.SmartTubeMobile.PlayerButton"
                 android:contentDescription="@string/player_subtitles"

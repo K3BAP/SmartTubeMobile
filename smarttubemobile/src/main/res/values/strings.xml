@@ -31,6 +31,11 @@
     <string name="player_next">Next video</string>
     <string name="player_play_pause">Play or pause</string>
     <string name="playback_notification_channel">Playback</string>
+    <string name="player_background_playback">Background playback</string>
+    <string name="background_playback_pip">Picture-in-picture</string>
+    <string name="background_playback_off_desc">The video pauses when you leave the app</string>
+    <string name="background_playback_pip_desc">The video goes on in a small window when you leave the app</string>
+    <string name="background_playback_audio_desc">The sound goes on when you leave the app, also with the screen locked</string>
     <string name="player_fullscreen">Fullscreen</string>
     <string name="seek_seconds">%d seconds</string>
 

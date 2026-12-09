@@ -81,13 +81,17 @@ Upstream-CI):
 
 1. `mobileVersionName` oben in `smarttubemobile/build.gradle` erhöhen (z. B. `0.2.0`). Der `versionCode`
    ergibt sich daraus (`0.2.0` → `2000`), er steigt also automatisch.
-2. Committen und nach `master` pushen.
-3. Tag setzen und pushen; jede Zeile der Tag-Nachricht wird ein Eintrag der Änderungsliste:
+2. Committen.
+3. Tag setzen und zusammen mit dem Commit pushen; jede Zeile der Tag-Nachricht wird ein Eintrag der
+   Änderungsliste:
 
    ```bash
    git tag -a mobile-v0.2.0 -m "Schnellerer Start" -m "Neu: …"
-   git push origin mobile-v0.2.0
+   git push --atomic origin master mobile-v0.2.0
    ```
+
+   Zusammen gepusht erkennt der CI-Build (`mobile.yml`) den Release-Commit am Tag und überspringt ihn,
+   die APKs baut dann nur der Release-Workflow.
 
    Ohne Nachricht (`git tag mobile-v0.2.0`) nimmt der Workflow die Commits des Moduls seit dem letzten Release.
 
@@ -187,8 +191,9 @@ Kanalseite weiterleben kann:
 - Schließen im Mini-Player beendet die Wiedergabe. Verlässt man die App mit Zurück, endet sie ebenfalls.
 - Home pausiert den Mini-Player (Hintergrundmodus „Standard“). Bild-in-Bild und Nur-Ton gelten wie
   bisher für die geöffnete Watch-Seite und starten nur mit Home: Zurück minimiert immer in den
-  Mini-Player, die „Zurück“-Varianten der Hintergrund-Wiedergabe sind ausgeblendet (`TvOnlySettings`,
-  `PhoneDefaults`). Eigene Starts aus dem Player tragen `FLAG_ACTIVITY_NO_USER_ACTION`, damit
+  Mini-Player. Statt der TV-Liste (Home/Zurück/beides) gibt es nur „Deaktiviert“, „Bild-in-Bild“ und
+  „Nur Audio“ (`BackgroundPlayback`, ersetzt die Kategorie in den allgemeinen Einstellungen und ist
+  per Button oben im Player erreichbar; `PhoneDefaults` setzt die Taste auf Home). Eigene Starts aus dem Player tragen `FLAG_ACTIVITY_NO_USER_ACTION`, damit
   `onUserLeaveHint` nur beim echten Verlassen der App kommt. Ab Android 12 startet Bild-in-Bild per
   Auto-Enter (flüssig mit der Home-Geste).
 - Medien-Benachrichtigung (`PlaybackNotification`): Titel, Thumbnail, Zurück/Play-Pause/Weiter, daraus

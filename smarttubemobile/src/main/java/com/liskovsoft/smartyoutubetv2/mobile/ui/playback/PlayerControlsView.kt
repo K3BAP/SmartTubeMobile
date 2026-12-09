@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
 import com.google.android.exoplayer2.C
 import com.google.android.exoplayer2.ui.DefaultTimeBar
 import com.google.android.exoplayer2.ui.TimeBar
@@ -39,6 +40,7 @@ class PlayerControlsView @JvmOverloads constructor(
         fun onFullscreen()
         fun onCollapse()
         fun onSettings()
+        fun onBackgroundPlayback()
         fun onSubtitles()
         fun onSubtitlesLong()
         /** Any interaction with visible controls (restarts the auto hide timer) */
@@ -61,6 +63,7 @@ class PlayerControlsView @JvmOverloads constructor(
     private val liveBadge: TextView
     private val fullscreen: ImageButton
     private val subtitles: ImageButton
+    private val backgroundButton: ImageButton
     private val timeBar: DefaultTimeBar
     private val seekBack: TextView
     private val seekForward: TextView
@@ -161,6 +164,8 @@ class PlayerControlsView @JvmOverloads constructor(
         fullscreen.setOnClickListener { callbacks?.onFullscreen() }
         findViewById<View>(R.id.collapse).setOnClickListener { callbacks?.onCollapse() }
         findViewById<View>(R.id.settings_button).setOnClickListener { callbacks?.onSettings() }
+        backgroundButton = findViewById(R.id.background_button)
+        backgroundButton.setOnClickListener { callbacks?.onBackgroundPlayback() }
         subtitles.setOnClickListener { callbacks?.onSubtitles(); callbacks?.onInteraction() }
         subtitles.setOnLongClickListener { callbacks?.onSubtitlesLong(); true }
 
@@ -197,6 +202,17 @@ class PlayerControlsView @JvmOverloads constructor(
 
     fun setTitle(text: CharSequence?) {
         title.text = text
+    }
+
+    /** Background playback mode (PlayerConstants.BACKGROUND_MODE_*): icon of its button */
+    fun setBackgroundMode(mode: Int) {
+        backgroundButton.setImageResource(
+            when (mode) {
+                PlayerConstants.BACKGROUND_MODE_PIP -> R.drawable.ic_player_pip
+                PlayerConstants.BACKGROUND_MODE_SOUND -> R.drawable.ic_player_headphones
+                else -> R.drawable.ic_player_background_off
+            }
+        )
     }
 
     fun setFullscreen(isFullscreen: Boolean) {
