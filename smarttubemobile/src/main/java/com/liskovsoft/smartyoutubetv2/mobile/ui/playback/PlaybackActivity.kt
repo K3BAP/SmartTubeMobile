@@ -48,7 +48,6 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
@@ -375,7 +374,7 @@ class PlaybackActivity : MobileActivity(), PlaybackView, PlayerControlsView.Call
         val trackSelector = RestoreTrackSelector(AdaptiveTrackSelection.Factory())
         exoController.setTrackSelector(trackSelector)
 
-        val newPlayer = initializer.createPlayer(this, CustomOverridesRenderersFactory(this), trackSelector)
+        val newPlayer = initializer.createPlayer(this, PhoneRenderersFactory(this), trackSelector)
         exoController.setPlayer(newPlayer)
         exoController.setPlayerView(qualityInfoView)
 
