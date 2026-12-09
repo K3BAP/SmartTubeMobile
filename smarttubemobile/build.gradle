@@ -6,7 +6,7 @@ apply plugin: 'kotlin-android'
 
 // Version of the phone app: the release workflow (.github/workflows/mobile-release.yml) builds the tag
 // mobile-v<versionName>. The versionCode follows from it (1.2.3 -> 1002003), so it always grows.
-def mobileVersionName = "0.1.6"
+def mobileVersionName = "0.1.7"
 def mobileVersionCode = mobileVersionName.tokenize('.').collect { it as int }.with { it[0] * 1000000 + it[1] * 1000 + it[2] }
 
 // Update channel: the GitHub releases of this repository (CI passes -PupdateRepo=<owner/repo> of the fork).

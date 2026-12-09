@@ -16,7 +16,11 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.common.visible
  * Vertical list of horizontal shelves, one per [VideoGroup] (the rows of the TV app).
  * Update semantics follow the TV app's MultipleRowsFragment.
  */
-class ShelvesAdapter(private val callbacks: FeedCallbacks) : RecyclerView.Adapter<ShelvesAdapter.ShelfHolder>() {
+class ShelvesAdapter(
+    private val callbacks: FeedCallbacks,
+    /** "More" next to the shelf title: all videos of the shelf as a vertical list */
+    private val onMore: ((Shelf) -> Unit)? = null
+) : RecyclerView.Adapter<ShelvesAdapter.ShelfHolder>() {
     class Shelf(val id: Int, val title: String?, val isShorts: Boolean, callbacks: FeedCallbacks) {
         val adapter = ShelfItemsAdapter(callbacks, isShorts)
         var scrollState: Parcelable? = null
@@ -97,6 +101,7 @@ class ShelvesAdapter(private val callbacks: FeedCallbacks) : RecyclerView.Adapte
 
     inner class ShelfHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val title: TextView = itemView.findViewById(R.id.shelf_title)
+        private val more: TextView = itemView.findViewById(R.id.shelf_more)
         private val list: RecyclerView = itemView.findViewById(R.id.shelf_list)
         private val layoutManager = LinearLayoutManager(itemView.context, LinearLayoutManager.HORIZONTAL, false)
         private var shelf: Shelf? = null
@@ -109,12 +114,15 @@ class ShelvesAdapter(private val callbacks: FeedCallbacks) : RecyclerView.Adapte
             list.addOnScrollListener(ScrollEndListener(threshold = 4) {
                 shelf?.adapter?.videos?.last()?.let(callbacks::onScrollEnd)
             })
+            more.setOnClickListener { shelf?.let { onMore?.invoke(it) } }
         }
 
         fun bind(item: Shelf) {
             shelf = item
             title.text = item.title
             title.visible(!item.title.isNullOrEmpty())
+            (title.parent as View).visible(!item.title.isNullOrEmpty())
+            more.visible(onMore != null && !item.title.isNullOrEmpty())
             list.adapter = item.adapter
             if (item.scrollState != null) {
                 layoutManager.onRestoreInstanceState(item.scrollState)

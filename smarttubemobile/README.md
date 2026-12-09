@@ -158,6 +158,9 @@ Wichtige Klassen:
   ruft `onNextClicked`/`onPreviousClicked` des Presenters auf.
 - `ui/feed/SectionedFeedAdapter`: vertikaler Feed aus mehreren `VideoGroup`s (Regale oder große
   Karten, Kanäle als Kanalzeilen). Basis für Suchergebnisse, Kanalseite und Watch-Seite.
+- Regale der Startseite (`ShelvesAdapter`): „Mehr“ neben dem Titel öffnet alle Videos des Regals als
+  vertikale Liste mit großen Karten (wie die Suche), als Seite über dem Feed von `BrowseActivity`. Am
+  Listenende setzt der `BrowsePresenter` die Gruppe des Regals fort, Zurück schließt die Seite.
 - `ui/search/SearchActivity`: Suchfeld in der Toolbar, Vorschläge und Verlauf beim Tippen
   (Lange drücken entfernt einen Verlaufseintrag), Spracheingabe, Suchfilter über das Menü.
 - `ui/signin/SignInActivity`: Geräte-Code-Anmeldung wie in der TV-App (Link, Code, QR-Code).

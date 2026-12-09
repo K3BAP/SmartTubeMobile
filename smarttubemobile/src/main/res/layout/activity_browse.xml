@@ -6,10 +6,14 @@
     android:orientation="vertical"
     android:background="@color/st_background">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/app_bar"
@@ -128,6 +132,35 @@
             </LinearLayout>
         </FrameLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+        <!-- All videos of one shelf ("More" next to the shelf title), over the feed -->
+        <LinearLayout
+            android:id="@+id/shelf_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/st_background"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/shelf_page_toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                app:navigationIcon="@drawable/ic_back"
+                app:titleTextAppearance="@style/TextAppearance.SmartTubeMobile.ToolbarTitle"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/shelf_page_list"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp"
+                android:scrollbars="vertical"/>
+        </LinearLayout>
+    </FrameLayout>
 
     <!-- Minimized watch page -->
     <com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerView

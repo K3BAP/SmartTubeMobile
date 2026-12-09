@@ -21,6 +21,9 @@ class VideoList(private val listener: Listener) {
 
     val size: Int get() = items.size
 
+    /** Groups in the order of the list (a continued group is the same object) */
+    val groupList: List<VideoGroup> get() = groups
+
     fun isEmpty(): Boolean = items.isEmpty()
 
     fun last(): Video? = items.lastOrNull()

@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -97,7 +98,13 @@ class BrowseActivity : MobileActivity(), BrowseView {
     }
 
     private val gridAdapter by lazy { GridFeedAdapter(feedCallbacks, stripCallbacks) }
-    private val shelvesAdapter by lazy { ShelvesAdapter(feedCallbacks) }
+    private val shelvesAdapter by lazy { ShelvesAdapter(feedCallbacks, ::openShelfPage) }
+    /** All videos of one shelf ("More"), see [openShelfPage] */
+    private val shelfPageAdapter by lazy { GridFeedAdapter(feedCallbacks, stripCallbacks) }
+    private var shelfPageId = NO_SHELF
+    private val shelfPageScrollEnd = ScrollEndListener(threshold = 6) {
+        shelfPageAdapter.videos.last()?.let(::requestContinuation)
+    }
     private val settingsAdapter by lazy { SettingsListAdapter() }
     private val feedScrollEnd = ScrollEndListener(threshold = 6) { onFeedScrollEnd() }
     private val rebuildNavigation = Runnable { updateNavigation() }
@@ -111,6 +118,7 @@ class BrowseActivity : MobileActivity(), BrowseView {
         setupToolbar()
         setupBottomNavigation()
         setupFeed()
+        setupShelfPage()
 
         presenter = BrowsePresenter.instance(this)
         presenter.setView(this)
@@ -137,6 +145,9 @@ class BrowseActivity : MobileActivity(), BrowseView {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applyLayoutManager(force = true)
+        if (shelfPageId != NO_SHELF) {
+            applyShelfPageLayout()
+        }
     }
 
     private fun setupToolbar() {
@@ -259,6 +270,10 @@ class BrowseActivity : MobileActivity(), BrowseView {
             Mode.SHELVES -> {
                 switchMode(Mode.SHELVES)
                 shelvesAdapter.update(group)
+                if (group.id == shelfPageId) {
+                    shelfPageAdapter.updateVideos(group) // continuation loaded on the shelf page
+                    binding.shelfPageList.post { shelfPageScrollEnd.check(binding.shelfPageList) }
+                }
             }
             Mode.MULTI_GRID -> {
                 switchMode(Mode.MULTI_GRID)
@@ -359,6 +374,7 @@ class BrowseActivity : MobileActivity(), BrowseView {
         if (sectionId != currentSectionId) {
             clearContent()
         }
+        closeShelfPage()
 
         currentSectionId = sectionId
         lastSectionOfTab[BrowseTab.of(section)] = sectionId
@@ -370,6 +386,82 @@ class BrowseActivity : MobileActivity(), BrowseView {
             presenter.onSectionFocused(sectionId)
         }
     }
+
+    // region Shelf page
+
+    private fun setupShelfPage() {
+        binding.shelfPageToolbar.setNavigationOnClickListener { closeShelfPage() }
+        binding.shelfPageList.adapter = shelfPageAdapter
+        binding.shelfPageList.addOnScrollListener(shelfPageScrollEnd)
+        binding.shelfPageList.addItemDecoration(shelfPageSpacing)
+    }
+
+    /**
+     * All videos of a shelf as a vertical list (like the search results), over the feed. More videos are
+     * loaded at the end of the list, the presenter continues the shelf's group.
+     */
+    private fun openShelfPage(shelf: ShelvesAdapter.Shelf) {
+        shelfPageId = shelf.id
+        binding.shelfPageToolbar.title = shelf.title
+        shelfPageAdapter.clear()
+        shelfPageAdapter.configure(shorts = shelf.isShorts, strip = false)
+        applyShelfPageLayout()
+        shelf.adapter.videos.groupList.forEach { shelfPageAdapter.videos.add(it) }
+        binding.shelfPageList.scrollToPosition(0)
+
+        binding.shelfPage.visible(true)
+        binding.shelfPage.translationX = binding.shelfPage.width.toFloat().takeIf { it > 0 } ?: dp(360).toFloat()
+        binding.shelfPage.animate().translationX(0f).setDuration(220).start()
+        shelfPageBack.isEnabled = true
+        binding.shelfPageList.post { shelfPageScrollEnd.check(binding.shelfPageList) }
+    }
+
+    private fun closeShelfPage() {
+        if (shelfPageId == NO_SHELF) {
+            return
+        }
+        shelfPageId = NO_SHELF
+        shelfPageBack.isEnabled = false
+        binding.shelfPage.animate().translationX(binding.shelfPage.width.toFloat()).setDuration(200)
+            .withEndAction {
+                if (shelfPageId == NO_SHELF) {
+                    binding.shelfPage.visible(false)
+                    shelfPageAdapter.clear()
+                }
+            }
+            .start()
+    }
+
+    private val shelfPageBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = closeShelfPage()
+    }.also { onBackPressedDispatcher.addCallback(this, it) }
+
+    private fun applyShelfPageLayout() {
+        val shorts = shelfPageAdapter.shortsMode
+        val columns = if (shorts) {
+            columnsFor(resources.getDimensionPixelSize(R.dimen.st_shorts_column_width).toDp(), min = 2)
+        } else {
+            columnsFor(resources.getDimensionPixelSize(R.dimen.st_feed_column_width).toDp())
+        }
+        shelfPageAdapter.columns = columns
+        val padding = if (shorts || columns > 1) dp(6) else 0
+        binding.shelfPageList.setPadding(padding, binding.shelfPageList.paddingTop, padding, binding.shelfPageList.paddingBottom)
+        binding.shelfPageList.layoutManager = GridLayoutManager(this, columns)
+        binding.shelfPageList.invalidateItemDecorations()
+    }
+
+    /** Gaps between big cards with several columns (tablets, landscape) */
+    private val shelfPageSpacing = object : RecyclerView.ItemDecoration() {
+        override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
+            if (!shelfPageAdapter.shortsMode && shelfPageAdapter.columns > 1) {
+                outRect.set(dp(6), 0, dp(6), 0)
+            } else {
+                outRect.set(0, 0, 0, 0)
+            }
+        }
+    }
+
+    // endregion
 
     private fun requestContinuation(video: Video) {
         if (requestedContinuations.add(video)) {
@@ -544,5 +636,6 @@ class BrowseActivity : MobileActivity(), BrowseView {
 
     companion object {
         private const val NO_SECTION = Int.MIN_VALUE
+        private const val NO_SHELF = Int.MIN_VALUE
     }
 }

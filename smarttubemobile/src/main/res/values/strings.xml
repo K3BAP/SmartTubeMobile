@@ -68,4 +68,5 @@
     <string name="update_auto_check">Check for updates automatically</string>
     <string name="update_downloading">Downloading the update…</string>
     <string name="player_chapters">Chapters</string>
+    <string name="shelf_more">More</string>
 </resources>
